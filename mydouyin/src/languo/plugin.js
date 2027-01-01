@@ -63,10 +63,21 @@ function decodeEntities(s) {
 function stripTags(s) {
   return decodeEntities(String(s || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
+// 站点封面是 AES-128-CBC(NoPadding) 加密字节（前端 crypto-worker 解密后喂 <img>），
+// 直链取回 200 也是密文。MyDouyin 宿主支持 poster_transform 声明，由宿主图片代理解密。
+const POSTER_TRANSFORM = { type: 'aes-cbc', key: 'f5d965df75336270', iv: '97b60394abc2fbe1', padding: 'nopadding' };
+function posterTransform(cover) {
+  return cover && /(^|\.)efzstic\.cn\//.test(cover.replace(/^https?:\/\//, '')) ? POSTER_TRANSFORM : undefined;
+}
 function cleanCover(u) {
   u = decodeEntities(String(u || '')).trim();
   const i = u.indexOf('#fb=');
-  if (i >= 0) u = u.slice(0, i);
+  if (i >= 0) {
+    // #fb= 后是 JPEG 回退图，优先用它，免宿主再解 WebP
+    let fb = '';
+    try { fb = decodeURIComponent(u.slice(i + 4)); } catch (e) {}
+    u = fb || u.slice(0, i);
+  }
   if (/cover-placeholder/i.test(u)) return '';
   if (u.indexOf('//') === 0) return 'https:' + u;
   if (u.charAt(0) === '/') return MIRRORS[0] + u;
@@ -97,6 +108,7 @@ function mapCard(v) {
     id: String(id),
     title: String(v.title || '').trim() || ('作品 ' + id),
     poster_url: cover,
+    poster_transform: posterTransform(cover),
     remarks: remarks.join(' · '),
     score: Number(v.score) > 0 ? String(v.score) : '',
     year: year >= 1900 && year <= 2100 ? year : 0,
@@ -158,8 +170,9 @@ function parseGvCards(html) {
       if (name) tags.push(name);
     }
     seen[id] = 1;
+    const cover = cleanCover(img ? img[1] : '');
     cards.push({
-      id, title, poster_url: cleanCover(img ? img[1] : ''),
+      id, title, poster_url: cover, poster_transform: posterTransform(cover),
       remarks: '男同GV', score: '', year: 0, genres: tags,
       actors: [], description: '', playable: true,
     });
