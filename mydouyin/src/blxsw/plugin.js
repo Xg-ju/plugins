@@ -24,6 +24,45 @@ function base() {
   } catch (e) {}
   return FALLBACK_BASE;
 }
+
+// Chapter ids handed to the host are encodeURIComponent(bookId) + ":" +
+// encodeURIComponent(chapterId), so readChapter can recover both parts
+// however the host passes them back (directory pick, prev/next, resume).
+function encChapterId(bookId, chapterId) {
+  if (chapterId == null || String(chapterId) === "") return "";
+  return encodeURIComponent(String(bookId)) + ":" + encodeURIComponent(String(chapterId));
+}
+function decIdPart(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+// Accepts (bookId, "" | encodedId | bareChapterId), a single encoded id, or
+// an object {book_id/bookId/id, item_id/itemId/chapter_id/episode_id/token}.
+// chapterId "" means the host wants the first chapter.
+function parseChapterArgs(bookId, itemId) {
+  var b = "", c = "";
+  function applyObj(o) {
+    var ob = o.book_id != null ? o.book_id : o.bookId != null ? o.bookId : o.id;
+    var oc = o.item_id != null ? o.item_id : o.itemId != null ? o.itemId :
+      o.chapter_id != null ? o.chapter_id : o.episode_id != null ? o.episode_id : o.token;
+    if (ob != null && String(ob) !== "") b = String(ob);
+    if (oc != null && String(oc) !== "") c = String(oc);
+  }
+  if (bookId && typeof bookId === "object") applyObj(bookId);
+  else if (bookId != null) b = String(bookId);
+  if (itemId && typeof itemId === "object") applyObj(itemId);
+  else if (itemId != null && String(itemId) !== "") c = String(itemId);
+  if (c.indexOf(":") >= 0) {
+    var p = c.split(":");
+    if (!b || b.indexOf(":") >= 0) b = decIdPart(p[0]);
+    c = decIdPart(p.slice(1).join(":"));
+  }
+  if (!c && b.indexOf(":") >= 0) {
+    var q = b.split(":");
+    c = decIdPart(q.slice(1).join(":"));
+    b = decIdPart(q[0]);
+  }
+  if (b.indexOf(":") >= 0) b = decIdPart(b.split(":")[0]);
+  return { bookId: b, chapterId: c };
+}
+
 function decodeEntities(s) {
   if (s == null) return "";
   return String(s)
@@ -157,6 +196,7 @@ function totalPages(html, id) {
 }
 
 async function detail(id) {
+  id = parseChapterArgs(id).bookId;
   var html = await fetchText(bookUrl(id, 0));
   var titleM = html.match(/<title>([^(<]+)\(([^)]+)\)全文免费阅读/);
   var slug = String(id).split("/")[0];
@@ -183,6 +223,7 @@ async function detail(id) {
 }
 
 async function episodes(id, offset, limit) {
+  id = parseChapterArgs(id).bookId;
   offset = Math.max(0, parseInt(offset, 10) || 0);
   limit = Math.max(1, parseInt(limit, 10) || 50);
   var html = await fetchText(bookUrl(id, 0));
@@ -190,28 +231,32 @@ async function episodes(id, offset, limit) {
   var eps = [];
   for (var i = offset; i < Math.min(total, offset + limit); i++) {
     eps.push({
-      id: String(i), number: i + 1,
+      id: encChapterId(id, i), number: i + 1,
       title: i === 0 ? "简介与正文（一）" : "正文（" + (i + 1) + "）",
-      token: String(i)
+      token: encChapterId(id, i)
     });
   }
   return { episodes: eps, offset: offset, limit: limit, total_count: total, has_more: offset + limit < total };
 }
 
 async function readChapter(bookId, itemId) {
-  var idx = Math.max(0, parseInt(itemId, 10) || 0);
+  var args = parseChapterArgs(bookId, itemId);
+  bookId = args.bookId;
+  var idx = args.chapterId === "" ? 0 : parseInt(args.chapterId, 10);
+  if (!(idx >= 0)) idx = 0;
+  idx = Math.floor(idx);
   var html = await fetchText(bookUrl(bookId, idx));
   var paras = parseBodyParagraphs(html);
   var total = totalPages(html, bookId);
   if (total <= idx) total = idx + 1;
   var titleM = html.match(/<title>([^(<]+)\(/);
   return {
-    book_id: String(bookId), item_id: String(idx),
+    book_id: String(bookId), item_id: encChapterId(bookId, idx),
     title: (titleM ? decodeEntities(titleM[1]).trim() : "") + " · 第" + (idx + 1) + "部分",
     paragraphs: paras,
     index: idx, total: total,
-    prev_id: idx > 0 ? String(idx - 1) : '',
-    next_id: idx + 1 < total ? String(idx + 1) : ''
+    prev_id: idx > 0 ? encChapterId(bookId, idx - 1) : "",
+    next_id: idx + 1 < total ? encChapterId(bookId, idx + 1) : ""
   };
 }
 

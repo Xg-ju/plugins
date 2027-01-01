@@ -22,6 +22,45 @@ function base() {
   } catch (e) {}
   return FALLBACK_BASE;
 }
+
+// Chapter ids handed to the host are encodeURIComponent(bookId) + ":" +
+// encodeURIComponent(chapterId), so readChapter can recover both parts
+// however the host passes them back (directory pick, prev/next, resume).
+function encChapterId(bookId, chapterId) {
+  if (chapterId == null || String(chapterId) === "") return "";
+  return encodeURIComponent(String(bookId)) + ":" + encodeURIComponent(String(chapterId));
+}
+function decIdPart(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+// Accepts (bookId, "" | encodedId | bareChapterId), a single encoded id, or
+// an object {book_id/bookId/id, item_id/itemId/chapter_id/episode_id/token}.
+// chapterId "" means the host wants the first chapter.
+function parseChapterArgs(bookId, itemId) {
+  var b = "", c = "";
+  function applyObj(o) {
+    var ob = o.book_id != null ? o.book_id : o.bookId != null ? o.bookId : o.id;
+    var oc = o.item_id != null ? o.item_id : o.itemId != null ? o.itemId :
+      o.chapter_id != null ? o.chapter_id : o.episode_id != null ? o.episode_id : o.token;
+    if (ob != null && String(ob) !== "") b = String(ob);
+    if (oc != null && String(oc) !== "") c = String(oc);
+  }
+  if (bookId && typeof bookId === "object") applyObj(bookId);
+  else if (bookId != null) b = String(bookId);
+  if (itemId && typeof itemId === "object") applyObj(itemId);
+  else if (itemId != null && String(itemId) !== "") c = String(itemId);
+  if (c.indexOf(":") >= 0) {
+    var p = c.split(":");
+    if (!b || b.indexOf(":") >= 0) b = decIdPart(p[0]);
+    c = decIdPart(p.slice(1).join(":"));
+  }
+  if (!c && b.indexOf(":") >= 0) {
+    var q = b.split(":");
+    c = decIdPart(q.slice(1).join(":"));
+    b = decIdPart(q[0]);
+  }
+  if (b.indexOf(":") >= 0) b = decIdPart(b.split(":")[0]);
+  return { bookId: b, chapterId: c };
+}
+
 // One retry: these sites occasionally reset a connection after a POST search.
 async function fetchWithRetry(url, opts) {
   try { return await fetch(url, opts); }
@@ -134,6 +173,7 @@ function parseDetailUnits(html) {
 }
 
 async function detail(id) {
+  id = parseChapterArgs(id).bookId;
   var html = await fetchText(base() + "/artwork/" + encodeURIComponent(id));
   var t = unescapeRsc(html);
   var seg = "";
@@ -218,6 +258,7 @@ async function extendUnits(bookId, units, total, wantCount) {
 }
 
 async function episodes(id, offset, limit) {
+  id = parseChapterArgs(id).bookId;
   offset = Math.max(0, parseInt(offset, 10) || 0);
   limit = Math.max(1, parseInt(limit, 10) || 50);
   var html = await fetchText(base() + "/artwork/" + encodeURIComponent(id));
@@ -228,9 +269,9 @@ async function episodes(id, offset, limit) {
   }
   var eps = units.slice(offset, offset + limit).map(function (u) {
     return {
-      id: u.id, number: u.number,
+      id: encChapterId(id, u.id), number: u.number,
       title: u.title + (u.accessKind && u.accessKind !== "free" ? "（" + u.accessKind + "）" : ""),
-      token: u.id
+      token: encChapterId(id, u.id)
     };
   });
   return {
@@ -261,7 +302,16 @@ function parseParagraphs(t) {
 }
 
 async function readChapter(bookId, itemId) {
-  var unitId = String(itemId);
+  var args = parseChapterArgs(bookId, itemId);
+  bookId = args.bookId;
+  var unitId = args.chapterId;
+  var total = 0;
+  if (!unitId) {
+    var du = parseDetailUnits(await fetchText(base() + "/artwork/" + encodeURIComponent(bookId)));
+    if (!du.units.length) throw new Error("暂无章节");
+    unitId = du.units[0].id;
+    total = du.total;
+  }
   var html = await fetchText(base() + "/reader/" + encodeURIComponent(unitId));
   var t = unescapeRsc(html);
   var chapterM = t.match(/"content":\{"chapter":\{"id":\d+,"title":"((?:[^"\\]|\\.)*)"\}/);
@@ -275,12 +325,12 @@ async function readChapter(bookId, itemId) {
   var locked = paras.length === 0 || !unlocked || loginRequired;
   var numM = title.match(/第\s*(\d+)\s*章/);
   var out = {
-    book_id: String(bookId), item_id: unitId, title: title,
+    book_id: String(bookId), item_id: encChapterId(bookId, unitId), title: title,
     paragraphs: locked ? [] : paras,
     index: numM ? parseInt(numM[1], 10) - 1 : 0,
-    total: 0,
-    prev_id: prevM && prevM[1] !== "0" ? prevM[1] : '',
-    next_id: nextM && nextM[1] !== "0" ? nextM[1] : ''
+    total: total,
+    prev_id: prevM && prevM[1] !== "0" ? encChapterId(bookId, prevM[1]) : "",
+    next_id: nextM && nextM[1] !== "0" ? encChapterId(bookId, nextM[1]) : ""
   };
   if (locked) {
     out.locked = true;

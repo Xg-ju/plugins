@@ -50,6 +50,62 @@ async function fetchJson(url) {
   catch (e) { throw new Error("站点返回非 JSON: " + url); }
 }
 
+// episode.id / token / chapter_id / prev_id / next_id 统一编码为
+// encodeURIComponent(bookId) + ":" + encodeURIComponent(chapterId)，空为 ""。
+// 宿主 comicChapter(bookId, chapterId) 双参：首次打开传 chapterId=""（取第一章），
+// 目录点选传 episode.id，上下话传 prev_id/next_id；同时兼容裸 chapterId、
+// 单参编码 id、对象参、bookId 本身带编码等传法。
+function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+function splitEpId(v) {
+  var s = v == null ? "" : String(v);
+  var i = s.indexOf(":");
+  if (i < 0) return null;
+  return { bookId: safeDecode(s.slice(0, i)), chapterId: safeDecode(s.slice(i + 1)) };
+}
+function encodeEpId(bookId, chapterId) {
+  if (chapterId == null || String(chapterId) === "") return "";
+  var sp = splitEpId(chapterId);
+  if (sp) { if (!bookId) bookId = sp.bookId; chapterId = sp.chapterId; }
+  if (String(chapterId) === "") return "";
+  return encodeURIComponent(bookId == null ? "" : String(bookId)) + ":" + encodeURIComponent(String(chapterId));
+}
+function bareBookId(v) {
+  if (v && typeof v === "object")
+    v = v.book_id != null ? v.book_id : (v.bookId != null ? v.bookId : v.id);
+  var sp = splitEpId(v);
+  return sp ? sp.bookId : (v == null ? "" : String(v));
+}
+function firstNonEmpty() {
+  for (var i = 0; i < arguments.length; i++)
+    if (arguments[i] != null && String(arguments[i]) !== "") return arguments[i];
+  return "";
+}
+function resolveChapterArgs(a, b) {
+  var bookId = "", chapterId = "";
+  function applyBook(v) {
+    var sp = splitEpId(v);
+    if (sp) { if (sp.bookId) bookId = sp.bookId; if (sp.chapterId && !chapterId) chapterId = sp.chapterId; }
+    else if (v != null && String(v) !== "") bookId = String(v);
+  }
+  function applyChapter(v) {
+    var sp = splitEpId(v);
+    if (sp) { if (sp.bookId && !bookId) bookId = sp.bookId; if (sp.chapterId) chapterId = sp.chapterId; }
+    else if (v != null && String(v) !== "") chapterId = String(v);
+  }
+  function applyObject(o) {
+    applyBook(firstNonEmpty(o.book_id, o.bookId));
+    if (o.id != null && String(o.id) !== "") {
+      if (splitEpId(o.id)) applyChapter(o.id);
+      else if (!bookId) applyBook(o.id);
+    }
+    applyChapter(firstNonEmpty(o.chapter_id, o.chapterId, o.episode_id, o.token));
+  }
+  if (a && typeof a === "object") applyObject(a); else applyBook(a);
+  if (b && typeof b === "object") applyObject(b);
+  else if (b != null && String(b) !== "") applyChapter(b);
+  return { bookId: bookId, chapterId: chapterId };
+}
+
 // Comic object from homepagedata / homepagefeatured / category_api / search / update_api
 function toCard(c) {
   var tags = [];
@@ -136,7 +192,7 @@ async function chapterList(bookId) {
 }
 
 async function detail(id) {
-  var bookId = String(id);
+  var bookId = bareBookId(id);
   var data = await fetchJson(base() + "/index.php/api/comic/detail?id=" + encodeURIComponent(bookId));
   var d = (data && data.data) || {};
   var tags = [];
@@ -168,7 +224,7 @@ async function detail(id) {
 }
 
 async function episodes(id, offset, limit) {
-  var bookId = String(id);
+  var bookId = bareBookId(id);
   var list = await chapterList(bookId);
   var off = Math.max(0, parseInt(offset, 10) || 0);
   var lim = parseInt(limit, 10) > 0 ? parseInt(limit, 10) : list.length;
@@ -176,11 +232,12 @@ async function episodes(id, offset, limit) {
   return {
     episodes: slice.map(function (c, i) {
       var locked = Number(c.vip || 0) > 0 || Number(c.cion || 0) > 0 || Number(c.price || 0) > 0 || Number(c.pay || 0) > 0;
+      var epId = encodeEpId(bookId, c.id);
       var ep = {
-        id: String(c.id),
+        id: epId,
         number: off + i + 1,
         title: cleanText(c.name || ("第" + (off + i + 1) + "话")),
-        token: String(c.id)
+        token: epId
       };
       if (locked) ep.locked = true;
       return ep;
@@ -193,8 +250,16 @@ async function episodes(id, offset, limit) {
 }
 
 async function comicChapter(bookId, chapterId) {
-  var bid = String(bookId);
-  var cid = String(chapterId);
+  var args = resolveChapterArgs(bookId, chapterId);
+  var bid = args.bookId, cid = args.chapterId;
+  var list = [];
+  try { list = await chapterList(bid); }
+  catch (e) { if (!cid) throw e; }
+  if (!cid) {
+    // 宿主首次打开传 chapterId=""，返回第一章（不能拼 /chapter/{bid}/ 空段）
+    if (!list.length) throw new Error("章节列表为空，无法打开第一章");
+    cid = String(list[0].id);
+  }
   var html = await fetchText(base() + "/chapter/" + encodeURIComponent(bid) + "/" + encodeURIComponent(cid));
   var cfg = null;
   var m = html.match(/<script id="comicReaderConfig" type="application\/json">([\s\S]*?)<\/script>/);
@@ -210,30 +275,26 @@ async function comicChapter(bookId, chapterId) {
       return page;
     }).filter(function (p) { return !!p.url; });
   }
-  var index = 0, total = 0;
-  var prevId = cfg && cfg.prevId ? String(cfg.prevId) : '';
-  var nextId = cfg && cfg.nextId ? String(cfg.nextId) : '';
-  try {
-    var list = await chapterList(bid);
-    total = list.length;
-    for (var i = 0; i < list.length; i++) {
-      if (String(list[i].id) === cid) {
-        index = i;
-        if (!prevId) prevId = i > 0 ? String(list[i - 1].id) : '';
-        if (!nextId) nextId = i + 1 < list.length ? String(list[i + 1].id) : '';
-        break;
-      }
+  var index = 0, total = list.length;
+  var prevRaw = cfg && cfg.prevId ? String(cfg.prevId) : "";
+  var nextRaw = cfg && cfg.nextId ? String(cfg.nextId) : "";
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].id) === cid) {
+      index = i;
+      if (!prevRaw) prevRaw = i > 0 ? String(list[i - 1].id) : "";
+      if (!nextRaw) nextRaw = i + 1 < list.length ? String(list[i + 1].id) : "";
+      break;
     }
-  } catch (e) {}
+  }
   return {
     book_id: bid,
     book_title: cfg ? cleanText(cfg.comicName || "") : "",
-    chapter_id: cid,
+    chapter_id: encodeEpId(bid, cid),
     title: cfg ? cleanText(cfg.chapterName || "") : "",
     index: index,
     total: total,
-    prev_id: prevId,
-    next_id: nextId,
+    prev_id: encodeEpId(bid, prevRaw),
+    next_id: encodeEpId(bid, nextRaw),
     pages: pages
   };
 }

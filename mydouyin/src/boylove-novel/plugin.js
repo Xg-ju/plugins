@@ -19,6 +19,45 @@ function base() {
   } catch (e) {}
   return FALLBACK_BASE;
 }
+
+// Chapter ids handed to the host are encodeURIComponent(bookId) + ":" +
+// encodeURIComponent(chapterId), so readChapter can recover both parts
+// however the host passes them back (directory pick, prev/next, resume).
+function encChapterId(bookId, chapterId) {
+  if (chapterId == null || String(chapterId) === "") return "";
+  return encodeURIComponent(String(bookId)) + ":" + encodeURIComponent(String(chapterId));
+}
+function decIdPart(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+// Accepts (bookId, "" | encodedId | bareChapterId), a single encoded id, or
+// an object {book_id/bookId/id, item_id/itemId/chapter_id/episode_id/token}.
+// chapterId "" means the host wants the first chapter.
+function parseChapterArgs(bookId, itemId) {
+  var b = "", c = "";
+  function applyObj(o) {
+    var ob = o.book_id != null ? o.book_id : o.bookId != null ? o.bookId : o.id;
+    var oc = o.item_id != null ? o.item_id : o.itemId != null ? o.itemId :
+      o.chapter_id != null ? o.chapter_id : o.episode_id != null ? o.episode_id : o.token;
+    if (ob != null && String(ob) !== "") b = String(ob);
+    if (oc != null && String(oc) !== "") c = String(oc);
+  }
+  if (bookId && typeof bookId === "object") applyObj(bookId);
+  else if (bookId != null) b = String(bookId);
+  if (itemId && typeof itemId === "object") applyObj(itemId);
+  else if (itemId != null && String(itemId) !== "") c = String(itemId);
+  if (c.indexOf(":") >= 0) {
+    var p = c.split(":");
+    if (!b || b.indexOf(":") >= 0) b = decIdPart(p[0]);
+    c = decIdPart(p.slice(1).join(":"));
+  }
+  if (!c && b.indexOf(":") >= 0) {
+    var q = b.split(":");
+    c = decIdPart(q.slice(1).join(":"));
+    b = decIdPart(q[0]);
+  }
+  if (b.indexOf(":") >= 0) b = decIdPart(b.split(":")[0]);
+  return { bookId: b, chapterId: c };
+}
+
 function decodeEntities(s) {
   if (s == null) return "";
   return String(s)
@@ -158,6 +197,7 @@ async function chapterList(bookId) {
 }
 
 async function detail(id) {
+  id = parseChapterArgs(id).bookId;
   var html = await fetchText(base() + "/home/book/index/id/" + encodeURIComponent(id));
   var titleM = html.match(/<title>([\s\S]*?)\s*-\s*香香腐宅/);
   var text = stripTags(html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " "));
@@ -189,22 +229,31 @@ async function detail(id) {
 }
 
 async function episodes(id, offset, limit) {
+  id = parseChapterArgs(id).bookId;
   offset = Math.max(0, parseInt(offset, 10) || 0);
   limit = Math.max(1, parseInt(limit, 10) || 50);
   var list = await chapterList(id);
   var eps = list.slice(offset, offset + limit).map(function (ch, i) {
     return {
-      id: String(ch.id),
+      id: encChapterId(id, ch.id),
       number: offset + i + 1,
       title: decodeEntities(ch.title || ("第" + (offset + i + 1) + "章")).trim() + (String(ch.isvip) === "1" ? "（VIP）" : ""),
-      token: String(ch.id)
+      token: encChapterId(id, ch.id)
     };
   });
   return { episodes: eps, offset: offset, limit: limit, total_count: list.length, has_more: offset + limit < list.length };
 }
 
 async function readChapter(bookId, itemId) {
-  var cid = String(itemId);
+  var args = parseChapterArgs(bookId, itemId);
+  bookId = args.bookId;
+  var cid = args.chapterId;
+  var list = [];
+  try { list = await chapterList(bookId); } catch (e) {}
+  if (!cid) {
+    if (!list.length) throw new Error("暂无章节");
+    cid = String(list[0].id);
+  }
   var html = await fetchText(base() + "/home/book/capter/id/" + encodeURIComponent(cid));
   var titleM = html.match(/<title>\[([^\]]+)\]/);
   var chapterTitle = titleM ? decodeEntities(titleM[1]).trim() : "";
@@ -222,24 +271,20 @@ async function readChapter(bookId, itemId) {
       .map(function (p) { return stripTags(p).replace(/\u3000/g, " ").trim(); })
       .filter(function (p) { return p.length > 0; });
   }
-  var index = 0, total = 0, prevId = null, nextId = null, vip = false;
-  try {
-    var list = await chapterList(bookId);
-    total = list.length;
-    for (var i = 0; i < list.length; i++) {
-      if (String(list[i].id) === cid) {
-        index = i;
-        vip = String(list[i].isvip) === "1";
-        if (!chapterTitle) chapterTitle = decodeEntities(list[i].title || "").trim();
-        prevId = i > 0 ? String(list[i - 1].id) : '';
-        nextId = i + 1 < list.length ? String(list[i + 1].id) : '';
-        break;
-      }
+  var index = 0, total = list.length, prevId = "", nextId = "", vip = false;
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].id) === cid) {
+      index = i;
+      vip = String(list[i].isvip) === "1";
+      if (!chapterTitle) chapterTitle = decodeEntities(list[i].title || "").trim();
+      prevId = i > 0 ? encChapterId(bookId, list[i - 1].id) : "";
+      nextId = i + 1 < list.length ? encChapterId(bookId, list[i + 1].id) : "";
+      break;
     }
-  } catch (e) {}
+  }
   var locked = paragraphs.length === 0 || (vip && paragraphs.join("").length < 200);
   var out = {
-    book_id: String(bookId), item_id: cid, title: chapterTitle,
+    book_id: String(bookId), item_id: encChapterId(bookId, cid), title: chapterTitle,
     paragraphs: locked ? [] : paragraphs,
     index: index, total: total, prev_id: prevId, next_id: nextId
   };

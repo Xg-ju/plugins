@@ -20,6 +20,45 @@ function base() {
   } catch (e) {}
   return FALLBACK_BASE;
 }
+
+// Chapter ids handed to the host are encodeURIComponent(bookId) + ":" +
+// encodeURIComponent(chapterId), so readChapter can recover both parts
+// however the host passes them back (directory pick, prev/next, resume).
+function encChapterId(bookId, chapterId) {
+  if (chapterId == null || String(chapterId) === "") return "";
+  return encodeURIComponent(String(bookId)) + ":" + encodeURIComponent(String(chapterId));
+}
+function decIdPart(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+// Accepts (bookId, "" | encodedId | bareChapterId), a single encoded id, or
+// an object {book_id/bookId/id, item_id/itemId/chapter_id/episode_id/token}.
+// chapterId "" means the host wants the first chapter.
+function parseChapterArgs(bookId, itemId) {
+  var b = "", c = "";
+  function applyObj(o) {
+    var ob = o.book_id != null ? o.book_id : o.bookId != null ? o.bookId : o.id;
+    var oc = o.item_id != null ? o.item_id : o.itemId != null ? o.itemId :
+      o.chapter_id != null ? o.chapter_id : o.episode_id != null ? o.episode_id : o.token;
+    if (ob != null && String(ob) !== "") b = String(ob);
+    if (oc != null && String(oc) !== "") c = String(oc);
+  }
+  if (bookId && typeof bookId === "object") applyObj(bookId);
+  else if (bookId != null) b = String(bookId);
+  if (itemId && typeof itemId === "object") applyObj(itemId);
+  else if (itemId != null && String(itemId) !== "") c = String(itemId);
+  if (c.indexOf(":") >= 0) {
+    var p = c.split(":");
+    if (!b || b.indexOf(":") >= 0) b = decIdPart(p[0]);
+    c = decIdPart(p.slice(1).join(":"));
+  }
+  if (!c && b.indexOf(":") >= 0) {
+    var q = b.split(":");
+    c = decIdPart(q.slice(1).join(":"));
+    b = decIdPart(q[0]);
+  }
+  if (b.indexOf(":") >= 0) b = decIdPart(b.split(":")[0]);
+  return { bookId: b, chapterId: c };
+}
+
 function decodeEntities(s) {
   if (s == null) return "";
   return String(s)
@@ -175,6 +214,7 @@ function parseChapters(html, bookId) {
 }
 
 async function detail(id) {
+  id = parseChapterArgs(id).bookId;
   var html = await fetchText(base() + "/yuwan/" + encodeURIComponent(id) + ".html");
   var titleM = html.match(/<title>《([^》]+)》\s*-\s*([^|<]+)\|/);
   var ogM = html.match(/<meta property="og:description" content="([^"]*)"/);
@@ -211,18 +251,29 @@ async function detail(id) {
 }
 
 async function episodes(id, offset, limit) {
+  id = parseChapterArgs(id).bookId;
   offset = Math.max(0, parseInt(offset, 10) || 0);
   limit = Math.max(1, parseInt(limit, 10) || 50);
   var html = await fetchText(base() + "/yuwan/" + encodeURIComponent(id) + "/");
   var chapters = parseChapters(html, id);
   var eps = chapters.slice(offset, offset + limit).map(function (ch, i) {
-    return { id: ch.id, number: offset + i + 1, title: ch.title, token: ch.id };
+    return { id: encChapterId(id, ch.id), number: offset + i + 1, title: ch.title, token: encChapterId(id, ch.id) };
   });
   return { episodes: eps, offset: offset, limit: limit, total_count: chapters.length, has_more: offset + limit < chapters.length };
 }
 
 async function readChapter(bookId, itemId) {
-  var cid = String(itemId);
+  var args = parseChapterArgs(bookId, itemId);
+  bookId = args.bookId;
+  var cid = args.chapterId;
+  var chapters = [];
+  try {
+    chapters = parseChapters(await fetchText(base() + "/yuwan/" + encodeURIComponent(bookId) + "/"), bookId);
+  } catch (e) {}
+  if (!cid) {
+    if (!chapters.length) throw new Error("暂无章节");
+    cid = chapters[0].id;
+  }
   var html = await fetchText(base() + "/yuwan/" + encodeURIComponent(bookId) + "/" + encodeURIComponent(cid) + ".html");
   var titleM = html.match(/<title>([^<|]+?)\s*-\s*《/);
   var bodyM = html.match(/<div class="readcontent[^"]*" id="rtext">([\s\S]*?)<\/div>/);
@@ -236,26 +287,21 @@ async function readChapter(bookId, itemId) {
   }
   var prevM = html.match(new RegExp('href="(?:https://www\\.yuwanbook\\.org)?/yuwan/' + bookId + '/(\\d+)\\.html"[^>]*>(?:<[^>]+>)*\\s*上一章'));
   var nextM = html.match(new RegExp('href="(?:https://www\\.yuwanbook\\.org)?/yuwan/' + bookId + '/(\\d+)\\.html"[^>]*>(?:<[^>]+>)*\\s*下一章'));
-  var index = 0, total = 0;
-  try {
-    var dirHtml = await fetchText(base() + "/yuwan/" + encodeURIComponent(bookId) + "/");
-    var chapters = parseChapters(dirHtml, bookId);
-    total = chapters.length;
-    for (var i = 0; i < chapters.length; i++) {
-      if (chapters[i].id === cid) { index = i; break; }
-    }
-    if (!prevM && index > 0) prevM = [null, chapters[index - 1].id];
-    if (!nextM && index + 1 < chapters.length) nextM = [null, chapters[index + 1].id];
-  } catch (e) {}
+  var index = 0, total = chapters.length;
+  for (var i = 0; i < chapters.length; i++) {
+    if (chapters[i].id === cid) { index = i; break; }
+  }
+  if (!prevM && index > 0 && chapters[index] && chapters[index].id === cid) prevM = [null, chapters[index - 1].id];
+  if (!nextM && chapters[index] && chapters[index].id === cid && index + 1 < chapters.length) nextM = [null, chapters[index + 1].id];
   var needLogin = /登录后(才可|可以|才能)?(阅读|查看)/.test(stripTags(html));
   var locked = paragraphs.length === 0;
   var out = {
-    book_id: String(bookId), item_id: cid,
+    book_id: String(bookId), item_id: encChapterId(bookId, cid),
     title: titleM ? decodeEntities(titleM[1]).trim() : "",
     paragraphs: locked ? [] : paragraphs,
     index: index, total: total,
-    prev_id: prevM ? prevM[1] : '',
-    next_id: nextM ? nextM[1] : ''
+    prev_id: prevM ? encChapterId(bookId, prevM[1]) : "",
+    next_id: nextM ? encChapterId(bookId, nextM[1]) : ""
   };
   if (locked) {
     out.locked = true;
