@@ -1,9 +1,290 @@
 {
-  "name": "HGhubX 视频源",
+  "bundleVersion": 1,
   "sources": [
     {
-      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/video/dongpiandi.json",
-      "kind": "video"
+      "schemaVersion": 1,
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "com.dongpian.video",
+        "name": "懂片帝",
+        "version": "1.0.0",
+        "apiVersion": "1",
+        "description": "懂片帝AI（dongpian15.com）影视聚合源：推荐片单＋电视剧/电影/短剧/动漫/综艺/纪录片/体育，分类/专题/标签/榜单/搜索，选集多线路播放（4K/官方/直连）带弹幕，账号收藏与观看历史同步（网页登录 Cookie）",
+        "author": "2004",
+        "runtime": {
+          "kind": "quickjs",
+          "entry": "inline"
+        },
+        "network": {
+          "origins": [
+            "https://dongpian15.com",
+            "https://*.dongpian15.com"
+          ],
+          "mediaOrigins": [
+            "https://*.byteimg.com",
+            "https://*.bytetos.com",
+            "https://*.ixigua.com",
+            "https://*.toutiaovod.com",
+            "https://*.bdxiguavod.com",
+            "https://*.ffzy-play.com",
+            "https://*.ffzy-online.com",
+            "https://*.lz-cdn.com",
+            "https://*.lzcdn1.com",
+            "https://*.cdnlz12.com",
+            "https://*.bfikuncdn.com",
+            "https://*.dytt-play1.com",
+            "https://*.dytt-cine.com",
+            "https://*.fengbao10.com",
+            "https://*.mgzytv.com",
+            "https://*.jisuzyv.com",
+            "https://*.kuktxu.com",
+            "https://*.subokk.com",
+            "https://*.wsyzym3u8.com",
+            "https://*.zuidazym3u8.com",
+            "https://*.ukubf1.com",
+            "https://*.ryplay1.com",
+            "https://*.xgplay1.com",
+            "https://*.yzzy1-play.com",
+            "https://*.modujx1.com",
+            "https://*.play-cdn1.com",
+            "https://*.rstu1.com",
+            "https://*.rryplay1.com",
+            "https://*.baofeng9.com",
+            "https://*.360zyx.vip",
+            "https://img.baipiaozhe.com",
+            "https://pic1.mgzywpic.com",
+            "https://gimg0.baidu.com"
+          ],
+          "publishOrigins": []
+        },
+        "capabilities": {
+          "home": true,
+          "search": true,
+          "catalog": {
+            "categories": true,
+            "topics": true,
+            "tags": true,
+            "rankings": true,
+            "authors": false
+          },
+          "detail": {
+            "episodes": true,
+            "related": true,
+            "comments": false
+          },
+          "playback": {
+            "hls": true,
+            "mp4": true,
+            "flv": false,
+            "subtitles": false,
+            "qualities": true,
+            "danmaku": true
+          },
+          "posts": false,
+          "account": true,
+          "lines": false
+        },
+        "catalog": {
+          "channels": [
+            {
+              "id": "rec",
+              "label": "推荐",
+              "icon": "flame",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            },
+            {
+              "id": "series",
+              "label": "电视剧",
+              "icon": "film",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            },
+            {
+              "id": "movie",
+              "label": "电影",
+              "icon": "film",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            },
+            {
+              "id": "short_drama",
+              "label": "短剧",
+              "icon": "layers",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            },
+            {
+              "id": "anime",
+              "label": "动漫",
+              "icon": "star",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            },
+            {
+              "id": "variety",
+              "label": "综艺",
+              "icon": "award",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            },
+            {
+              "id": "documentary",
+              "label": "纪录片",
+              "icon": "clock",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            },
+            {
+              "id": "sports",
+              "label": "体育",
+              "icon": "trophy",
+              "sorts": [
+                {
+                  "key": "hot",
+                  "name": "最热",
+                  "default": true
+                },
+                {
+                  "key": "new",
+                  "name": "最新"
+                },
+                {
+                  "key": "score",
+                  "name": "高分"
+                }
+              ]
+            }
+          ]
+        },
+        "account": {
+          "login": {
+            "enabled": true,
+            "submitLabel": "保存并校验",
+            "notice": "懂片帝用网页登录：浏览器打开 dongpian15.com 登录后，复制本站 Cookie（整串）粘贴到下方。只用于收藏/历史同步，不填也能正常看片。",
+            "fields": [
+              {
+                "name": "cookie",
+                "type": "password",
+                "label": "登录 Cookie",
+                "required": true,
+                "placeholder": "粘贴 dongpian15.com 的 Cookie 整串",
+                "hint": "浏览器登录站点后在开发者工具 Application → Cookies 里复制整串"
+              }
+            ]
+          },
+          "register": {
+            "enabled": false
+          },
+          "features": {
+            "favorites": false,
+            "history": true,
+            "following": false,
+            "profile": false
+          }
+        },
+        "media": {
+          "coverAspect": "portrait",
+          "imageHeaders": {
+            "Referer": "https://dongpian15.com/"
+          }
+        }
+      },
+      "code": "// 懂片帝AI（dongpian15.com）HGhubX 视频源\n// 数据来自站点 /v1 接口（HMAC 签名头，签名密钥为站点前端公开密钥）；\n// 播放直链取自 playback line_options（4K/官方票据线路经 resolve-line 解析，\n// 匿名会话即可），弹幕走 danmuku 分片清单，账号走网页登录 Cookie。\nconst BASE = 'https://dongpian15.com';\nconst SITE = 'dongpian15.com';\nconst SIGN_KEY = '8b9a908a05eac640e1ee06f52acaa741bfe4ba9e004eeffdbeb635e532e06666';\nconst UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';\nconst EP_PAGE = 200;\nconst EP_MAX_PAGES = 6;\nconst DM_MAX = 6000;\nconst KIND_LABEL = { movie: '电影', series: '电视剧', short_drama: '短剧', anime: '动漫', variety: '综艺', documentary: '纪录片', sports: '体育' };\n\nfunction txt(v) { return typeof v === 'string' && v.trim() ? v.trim() : ''; }\nfunction num(v) { const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN); return isFinite(n) ? n : 0; }\nfunction absUrl(u) {\n  const s = txt(u);\n  if (!s) return '';\n  if (s.indexOf('//') === 0) return 'https:' + s;\n  if (/^https?:\\/\\//i.test(s)) return s.replace(/^http:\\/\\//i, 'https://');\n  if (s.charAt(0) === '/') return BASE + s;\n  return s;\n}\nfunction randHex(n) {\n  let s = '';\n  for (let i = 0; i < n; i++) s += ('0' + Math.floor(Math.random() * 256).toString(16)).slice(-2);\n  return s;\n}\nfunction uuid() {\n  const h = randHex(16);\n  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-' + '89ab'[parseInt(h.charAt(16), 16) & 3] + h.slice(17, 20) + '-' + h.slice(20, 32);\n}\n\n/* ---- 站点字符串 id <-> 宿主正整数 id（确定性哈希 + storage 映射） ---- */\nfunction hashId(s) {\n  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;\n  for (let i = 0; i < s.length; i++) {\n    const ch = s.charCodeAt(i);\n    h1 = Math.imul(h1 ^ ch, 2654435761);\n    h2 = Math.imul(h2 ^ ch, 1597334677);\n  }\n  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);\n  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);\n  const v = 4294967296 * (2097151 & h2) + (h1 >>> 0);\n  return v > 0 ? v : 1;\n}\nconst IDMAP_KEY = 'dp:idmap:v1';\nfunction readIdMap() {\n  try { const o = JSON.parse(host.storage.get(IDMAP_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }\n}\nfunction rememberId(siteId) {\n  const id = hashId(siteId);\n  try {\n    const m = readIdMap();\n    if (m[id] !== siteId) {\n      m[id] = siteId;\n      const ks = Object.keys(m);\n      if (ks.length > 800) { for (let i = 0; i < ks.length - 800; i++) delete m[ks[i]]; }\n      host.storage.set(IDMAP_KEY, JSON.stringify(m));\n    }\n  } catch (e) {}\n  return id;\n}\nfunction siteIdOf(id) {\n  const m = readIdMap();\n  const s = m[String(id)] || m[id];\n  if (s) return s;\n  throw new Error('作品记录已失效，请从列表重新打开');\n}\n\n/* ---- 签名请求 ---- */\nfunction signedHeaders(method, pathQuery) {\n  const ts = String(Date.now());\n  const nonce = randHex(16);\n  const sig = host.crypto.hmacSha256({ keyUtf8: SIGN_KEY, dataUtf8: method.toUpperCase() + '\\n' + pathQuery + '\\n' + ts + '\\n' + nonce }).hex;\n  return {\n    'X-AI-Movie-Site-Host': SITE,\n    'x-ai-movie-timestamp': ts,\n    'x-ai-movie-nonce': nonce,\n    'x-ai-movie-signature': sig,\n    'x-ai-movie-client-name': 'movie-search-frontend',\n    'x-ai-movie-client-version': '1.0.0',\n    'x-ai-movie-build-version': 'dongpiandi-v2026.12.18.2-line-preference-fix-d3cc587226e5-web',\n    'x-ai-movie-protocol-version': '2026-07-05.library-v2.playback-v1',\n    'accept': 'application/json',\n    'origin': BASE,\n    'referer': BASE + '/',\n    'user-agent': UA\n  };\n}\nfunction apiCall(method, pathQuery, body, cookie) {\n  const h = signedHeaders(method, pathQuery);\n  const opt = { url: BASE + pathQuery, method: method, headers: h, timeoutMs: 20000 };\n  if (body !== undefined && body !== null) { h['content-type'] = 'application/json'; opt.body = JSON.stringify(body); }\n  if (cookie) opt.cookies = cookie;\n  let r = null;\n  for (let attempt = 0; attempt < 2; attempt++) {\n    try { r = host.fetch(opt); } catch (e) {\n      if (attempt === 1) throw new Error('连不上 dongpian15.com：' + (e && e.message ? e.message : e));\n      opt.headers = signedHeaders(method, pathQuery);\n      if (body !== undefined && body !== null) opt.headers['content-type'] = 'application/json';\n      continue;\n    }\n    if (r.status !== 503) break;\n    opt.headers = signedHeaders(method, pathQuery);\n    if (body !== undefined && body !== null) opt.headers['content-type'] = 'application/json';\n  }\n  let json = null;\n  try { json = r.text ? JSON.parse(r.text) : null; } catch (e) {}\n  return { status: r.status, json: json, cookieHeader: r.cookieHeader || '' };\n}\nfunction api(pathQuery) {\n  const res = apiCall('GET', pathQuery);\n  if (res.status === 429) throw new Error('请求太频繁，稍后再试');\n  if (res.status < 200 || res.status >= 300) throw new Error('HTTP ' + res.status + ' 懂片帝接口异常');\n  if (!res.json) throw new Error('懂片帝接口返回非 JSON');\n  return res.json;\n}\nlet sessionReady = false;\nfunction ensureSession(force) {\n  if (sessionReady && !force) return true;\n  if (!force) {\n    try {\n      const me = apiCall('GET', '/v1/users/me');\n      if (me.status === 200 && me.json && txt(me.json.id)) { sessionReady = true; return true; }\n    } catch (e) {}\n  }\n  try {\n    const anon = apiCall('POST', '/v1/users/anonymous', { anonymous_id: uuid() });\n    if (anon.status === 200 || anon.status === 201 || anon.status === 401) { sessionReady = true; return true; }\n  } catch (e) {}\n  return false;\n}\n\n/* ---- 卡片 ---- */\nfunction cardTags(c) {\n  const out = [];\n  const g = Array.isArray(c.genres) ? c.genres : [];\n  for (let i = 0; i < g.length && out.length < 6; i++) if (txt(g[i])) out.push(txt(g[i]));\n  if (txt(c.area)) out.push(txt(c.area));\n  if (num(c.year)) out.push(String(Math.floor(num(c.year))));\n  if (KIND_LABEL[txt(c.kind)]) out.push(KIND_LABEL[txt(c.kind)]);\n  return out;\n}\nfunction epCounts(c) {\n  const total = Math.floor(num(c.total_episode_count) || num(c.episode_count));\n  const raw = txt(c.remarks);\n  const m = /(\\d+)\\s*集/.exec(raw);\n  let cur = Math.floor(num(c.episode_count));\n  if (/更新至|连载/.test(raw) && m) cur = parseInt(m[1], 10);\n  if (!cur && total) cur = total;\n  const finished = /完结|全\\s*\\d+\\s*集|收官/.test(raw) || (total > 0 && cur >= total && txt(c.kind) === 'movie');\n  return { cur: cur, total: Math.max(total, cur), finished: finished };\n}\nfunction cardToItem(c) {\n  if (!c || typeof c !== 'object') return null;\n  const sid = txt(c.id) || txt(c.variant_id);\n  const title = txt(c.title);\n  if (!sid || !title) return null;\n  const ec = epCounts(c);\n  const cover = absUrl(c.poster_url || c.cover_url || c.backdrop_url || c.carousel_url);\n  return {\n    id: rememberId(sid),\n    title: title,\n    cover: cover,\n    description: txt(c.description) || txt(c.remarks),\n    tags: cardTags(c),\n    score: num(c.score) || num(c.rating) || num(c.douban_score),\n    episode_count: ec.cur,\n    total_episodes: ec.total,\n    hot: Math.floor(num(c.heat) || num(c.hot) || num(c.play_count) || num(c.view_count)),\n    like_count: Math.floor(num(c.like_count)),\n    collect_count: Math.floor(num(c.collect_count) || num(c.favorite_count)),\n    comment_count: Math.floor(num(c.comment_count)),\n    is_finished: ec.finished,\n    is_original: 0\n  };\n}\nfunction cardsToItems(cards) {\n  const out = [], seen = {};\n  if (!Array.isArray(cards)) return out;\n  for (let i = 0; i < cards.length; i++) {\n    const it = cardToItem(cards[i]);\n    if (it && !seen[it.id]) { seen[it.id] = 1; out.push(it); }\n  }\n  return out;\n}\nfunction pageOf(j, page, size) {\n  const items = cardsToItems(j.cards);\n  const pg = j.pagination || {};\n  const total = Math.floor(num(pg.total)) || (pg.has_more === true ? page * size + 1 : (page - 1) * size + items.length);\n  const pages = Math.floor(num(pg.pages) || num(pg.total_pages)) || Math.max(page, Math.ceil(total / size) || 1);\n  return { items: items, pagination: { page: page, pages: items.length ? pages : Math.max(0, pages - (page > pages ? 0 : 0)), size: size, total: total } };\n}\nfunction browseUrl(kind, params, page, limit) {\n  const q = [];\n  if (kind) q.push('kind=' + encodeURIComponent(kind));\n  if (params) {\n    const ks = Object.keys(params);\n    for (let i = 0; i < ks.length; i++) {\n      const v = params[ks[i]];\n      if (v === undefined || v === null || v === '') continue;\n      q.push(encodeURIComponent(ks[i]) + '=' + encodeURIComponent(String(v)));\n    }\n  }\n  q.push('page=' + page);\n  q.push('limit=' + limit);\n  return '/v1/browse/catalog?' + q.join('&');\n}\n\n/* ---- 频道 / 分类 / 专题 / 标签 ---- */\nconst CHANNELS = [\n  { id: 'rec', label: '推荐', icon: 'flame' },\n  { id: 'series', label: '电视剧', icon: 'film' },\n  { id: 'movie', label: '电影', icon: 'film' },\n  { id: 'short_drama', label: '短剧', icon: 'layers' },\n  { id: 'anime', label: '动漫', icon: 'star' },\n  { id: 'variety', label: '综艺', icon: 'award' },\n  { id: 'documentary', label: '纪录片', icon: 'clock' },\n  { id: 'sports', label: '体育', icon: 'trophy' }\n];\nconst HOME_REC = [\n  { slug: 'hot_films', name: '热门影片', sec: 'feed_sec_hot_films', fb: { kind: 'movie', sort: 'heat_desc' } },\n  { slug: 'everyone', name: '大家都在看', sec: 'feed_sec_everyone_watching', fb: { kind: 'series', sort: 'trending' } },\n  { slug: 'domestic', name: '国产新剧', sec: 'feed_sec_hot_tv_domestic', fb: { kind: 'series', area: '中国大陆', sort: 'updated_desc' } },\n  { slug: 'korean', name: '韩剧在追', sec: 'feed_sec_hot_tv_korean', fb: { kind: 'series', area: '韩国', sort: 'updated_desc' } },\n  { slug: 'japanese', name: '日剧上新', sec: 'feed_sec_hot_tv_japanese', fb: { kind: 'series', area: '日本', sort: 'updated_desc' } },\n  { slug: 'american', name: '美剧续看', sec: 'feed_sec_hot_tv_american', fb: { kind: 'series', area: '美国', sort: 'updated_desc' } },\n  { slug: 'high_score', name: '高分电影', sec: 'feed_sec_hot_movie_high_score', fb: { kind: 'movie', sort: 'rating_desc' } },\n  { slug: 'movie_hot', name: '电影热播', sec: 'feed_sec_hot_movie_hot', fb: { kind: 'movie', sort: 'heat_desc' } },\n  { slug: 'cinema', name: '院线热映', sec: 'feed_sec_hot_movie_nowplaying', fb: { kind: 'movie', sort: 'release_desc' } },\n  { slug: 'anime_serial', name: '动画连载', sec: 'feed_sec_hot_anime_serial', fb: { kind: 'anime', sort: 'updated_desc' } }\n];\nconst SUBS = {\n  series: [['国产剧', { area: '中国大陆' }], ['韩剧', { area: '韩国' }], ['日剧', { area: '日本' }], ['美剧', { area: '美国' }], ['港剧', { area: '中国香港' }], ['台剧', { area: '中国台湾' }], ['泰剧', { area: '泰国' }], ['古装剧', { genre: '古装' }], ['悬疑剧', { genre: '悬疑' }]],\n  movie: [['动作片', { genre: '动作' }], ['喜剧片', { genre: '喜剧' }], ['爱情片', { genre: '爱情' }], ['科幻片', { genre: '科幻' }], ['悬疑片', { genre: '悬疑' }], ['犯罪片', { genre: '犯罪' }], ['恐怖片', { genre: '恐怖' }], ['战争片', { genre: '战争' }], ['动画电影', { genre: '动画' }], ['剧情片', { genre: '剧情' }]],\n  short_drama: [['逆袭', { genre: '逆袭' }], ['重生', { genre: '重生' }], ['战神', { genre: '战神' }], ['甜宠', { genre: '甜宠' }], ['古装', { genre: '古装' }], ['穿越', { genre: '穿越' }]],\n  anime: [['日漫', { area: '日本' }], ['国漫', { area: '中国大陆' }], ['欧美动画', { area: '欧美' }], ['热血', { genre: '热血' }], ['恋爱', { genre: '恋爱' }]],\n  variety: [['真人秀', { genre: '真人秀' }], ['选秀', { genre: '选秀' }], ['脱口秀', { genre: '脱口秀' }]],\n  documentary: [['国产纪录', { area: '中国大陆' }], ['英国纪录', { area: '英国' }]],\n  sports: [['足球', { genre: '足球' }], ['篮球', { genre: '篮球' }]]\n};\nfunction loadSections() {\n  const j = api('/v1/feed/home');\n  return Array.isArray(j.sections) ? j.sections : [];\n}\nfunction recPage(rec, page, size) {\n  let sec = null;\n  try {\n    const sections = loadSections();\n    for (let i = 0; i < sections.length; i++) {\n      if (txt(sections[i].id) === rec.sec || txt(sections[i].title) === rec.name) { sec = sections[i]; break; }\n    }\n  } catch (e) {}\n  if (sec && sec.browse && sec.browse.params) {\n    const params = {};\n    const ks = Object.keys(sec.browse.params);\n    for (let i = 0; i < ks.length; i++) {\n      if (ks[i] === 'page' || ks[i] === 'limit') continue;\n      params[ks[i]] = sec.browse.params[ks[i]];\n    }\n    return pageOf(api(browseUrl(txt(params.kind), params, page, size)), page, size);\n  }\n  if (page === 1 && sec && Array.isArray(sec.cards) && sec.cards.length) {\n    const items = cardsToItems(sec.cards);\n    return { items: items, pagination: { page: 1, pages: 1, size: size, total: items.length } };\n  }\n  const fb = rec.fb, params = {};\n  const ks = Object.keys(fb);\n  for (let i = 0; i < ks.length; i++) if (ks[i] !== 'kind') params[ks[i]] = fb[ks[i]];\n  return pageOf(api(browseUrl(fb.kind, params, page, size)), page, size);\n}\nconst SORT_MAP = { hot: 'heat_desc', new: 'updated_desc', score: 'rating_desc', trending: 'trending' };\n\nfunction home(input) {\n  const page = Math.max(1, Math.floor(num(input && input.page)) || 1);\n  const size = Math.min(40, Math.max(1, Math.floor(num(input && input.size)) || 20));\n  return recPage(HOME_REC[1], page, size);\n}\nfunction category(input) {\n  const cate = txt(input && input.cate) || 'rec';\n  const page = Math.max(1, Math.floor(num(input && input.page)) || 1);\n  const size = Math.min(40, Math.max(1, Math.floor(num(input && input.size)) || 20));\n  const sort = SORT_MAP[txt(input && input.sort)] || SORT_MAP[txt(input && input.order)] || '';\n  if (cate === 'rec') return recPage(HOME_REC[0], page, size);\n  if (cate.indexOf('rec:') === 0) {\n    for (let i = 0; i < HOME_REC.length; i++) if (HOME_REC[i].slug === cate.slice(4)) return recPage(HOME_REC[i], page, size);\n  }\n  const bits = cate.split(':');\n  const kind = KIND_LABEL[bits[0]] ? bits[0] : 'series';\n  const params = { sort: sort || (kind === 'series' || kind === 'anime' ? 'updated_desc' : 'heat_desc') };\n  if (bits.length > 1 && SUBS[kind] && SUBS[kind][Number(bits[1])]) {\n    const p = SUBS[kind][Number(bits[1])][1];\n    const ks = Object.keys(p);\n    for (let i = 0; i < ks.length; i++) params[ks[i]] = p[ks[i]];\n  }\n  return pageOf(api(browseUrl(kind, params, page, size)), page, size);\n}\nfunction categories() {\n  const items = [];\n  for (let i = 0; i < HOME_REC.length; i++) items.push({ id: 'rec:' + HOME_REC[i].slug, name: HOME_REC[i].name });\n  const kinds = Object.keys(SUBS);\n  for (let k = 0; k < kinds.length; k++) {\n    items.push({ id: kinds[k], name: '全部' + KIND_LABEL[kinds[k]] });\n    for (let i = 0; i < SUBS[kinds[k]].length; i++) items.push({ id: kinds[k] + ':' + i, name: SUBS[kinds[k]][i][0] });\n  }\n  return { items: items, supported: true };\n}\nfunction topics() {\n  const items = [];\n  for (let i = 0; i < HOME_REC.length; i++) {\n    items.push({ id: i + 1, title: HOME_REC[i].name, slug: HOME_REC[i].slug, cover: '', intro: '懂片帝片单' });\n  }\n  return { items: items };\n}\nfunction topic(input) {\n  const slug = txt(input && input.slug);\n  const page = Math.max(1, Math.floor(num(input && input.page)) || 1);\n  const size = Math.min(40, Math.max(1, Math.floor(num(input && input.size)) || 20));\n  for (let i = 0; i < HOME_REC.length; i++) {\n    if (HOME_REC[i].slug === slug) {\n      const videos = recPage(HOME_REC[i], page, size);\n      const cover = videos.items.length ? videos.items[0].cover : '';\n      return { topic: { id: i + 1, title: HOME_REC[i].name, slug: slug, cover: cover, intro: '懂片帝片单' }, videos: videos };\n    }\n  }\n  throw new Error('专题不存在');\n}\nconst TAG_GROUPS = [\n  { name: '题材', tags: ['古装', '悬疑', '动作', '喜剧', '爱情', '科幻', '犯罪', '恐怖', '战争', '剧情', '热血', '恋爱', '逆袭', '重生', '甜宠', '穿越'] },\n  { name: '地区', tags: ['中国大陆', '韩国', '日本', '美国', '中国香港', '中国台湾', '泰国', '英国'] }\n];\nfunction tags() {\n  const cats = [];\n  for (let g = 0; g < TAG_GROUPS.length; g++) {\n    const list = [];\n    for (let i = 0; i < TAG_GROUPS[g].tags.length; i++) {\n      list.push({ id: (g + 1) * 100 + i + 1, name: TAG_GROUPS[g].tags[i], slug: TAG_GROUPS[g].tags[i], cate_name: TAG_GROUPS[g].name, video_count: 1 });\n    }\n    cats.push({ id: g + 1, name: TAG_GROUPS[g].name, sort: g + 1, tags: list });\n  }\n  return { categories: cats };\n}\nfunction tagVideos(input) {\n  const tag = txt(input && input.tag);\n  const page = Math.max(1, Math.floor(num(input && input.page)) || 1);\n  const size = Math.min(40, Math.max(1, Math.floor(num(input && input.size)) || 20));\n  const isArea = TAG_GROUPS[1].tags.indexOf(tag) >= 0;\n  const params = isArea ? { area: tag, sort: 'heat_desc' } : { genre: tag, sort: 'heat_desc' };\n  return pageOf(api(browseUrl('', params, page, size)), page, size);\n}\nfunction search(input) {\n  const q = txt(input && input.q);\n  const page = Math.max(1, Math.floor(num(input && input.page)) || 1);\n  const size = Math.min(40, Math.max(1, Math.floor(num(input && input.size)) || 20));\n  if (!q) return { items: [], pagination: { page: 1, pages: 0, size: size, total: 0 }, keyword: q };\n  const j = api('/v1/browse/catalog?q=' + encodeURIComponent(q) + '&intent=catalog_search&page=' + page + '&limit=' + size);\n  const p = pageOf(j, page, size);\n  p.keyword = q;\n  return p;\n}\nfunction rank(input) {\n  const kind = txt(input && input.kind) || 'hot';\n  const rec = kind === 'recommend' ? HOME_REC[6] : (kind === 'potential' ? HOME_REC[1] : HOME_REC[0]);\n  const p = recPage(rec, 1, 30);\n  const items = [];\n  for (let i = 0; i < p.items.length; i++) {\n    const it = p.items[i];\n    items.push({\n      rank: i + 1, video_id: it.id, title: it.title, cover: it.cover, tags: it.tags,\n      score: it.score, cate_name: it.tags.length ? it.tags[it.tags.length - 1] : '',\n      episode_count: it.episode_count, is_finished: it.is_finished,\n      metric_label: kind === 'recommend' ? '评分' : '热度',\n      metric_value: kind === 'recommend' ? it.score : (it.hot || (p.items.length - i)),\n      metrics: { collect: it.collect_count, comment: it.comment_count, like: it.like_count, play: it.hot }\n    });\n  }\n  return { items: items, type: kind };\n}\nfunction searchHot() {\n  const p = recPage(HOME_REC[1], 1, 10);\n  const items = [];\n  for (let i = 0; i < p.items.length; i++) {\n    items.push({ video_id: p.items[i].id, title: p.items[i].title, plays: p.items[i].hot ? String(p.items[i].hot) : '' });\n  }\n  return { items: items };\n}\n\n/* ---- 详情 / 相关 ---- */\nfunction fetchEpisodes(sid, hintTotal) {\n  const out = [], seen = {};\n  const total = num(hintTotal);\n  const pages = Math.max(1, Math.min(EP_MAX_PAGES, Math.ceil((total || EP_PAGE) / EP_PAGE)));\n  for (let p = 0; p < pages; p++) {\n    const offset = p * EP_PAGE;\n    const j = api('/v1/catalog/' + encodeURIComponent(sid) + '/episodes?limit=' + EP_PAGE + (offset ? '&offset=' + offset : ''));\n    const eps = Array.isArray(j.episodes) ? j.episodes : [];\n    for (let i = 0; i < eps.length; i++) {\n      const token = txt(eps[i].token) || txt(eps[i].id);\n      if (!token || seen[token]) continue;\n      seen[token] = 1;\n      out.push(eps[i]);\n    }\n    if (!j.episode_pagination || j.episode_pagination.has_more !== true) break;\n  }\n  return out;\n}\nfunction detailRaw(sid) { return api('/v1/catalog/' + encodeURIComponent(sid)); }\nfunction detail(input) {\n  const sid = siteIdOf(input && input.id);\n  const j = detailRaw(sid);\n  rememberMeta(sid, j);\n  let rawEps = Array.isArray(j.episodes) ? j.episodes : [];\n  if (rawEps.length < num(j.episode_count)) {\n    try { const more = fetchEpisodes(sid, j.episode_count); if (more.length > rawEps.length) rawEps = more; } catch (e) {}\n  }\n  const episodes = [];\n  for (let i = 0; i < rawEps.length; i++) {\n    const e = rawEps[i];\n    const token = txt(e.token) || txt(e.id);\n    if (!token) continue;\n    const epNo = Math.floor(num(e.number) || num(e.episode_number)) || (i + 1);\n    episodes.push({\n      ep_num: epNo,\n      title: txt(e.title) || txt(e.display_name) || ('第 ' + epNo + ' 集'),\n      duration: Math.floor(num(e.duration) || num(e.duration_seconds)),\n      status: 1\n    });\n  }\n  episodes.sort(function (a, b) { return a.ep_num - b.ep_num; });\n  const actors = (Array.isArray(j.actors) ? j.actors : []).filter(txt);\n  const directors = (Array.isArray(j.directors) ? j.directors : []).filter(txt);\n  const descLines = [];\n  const meta = [];\n  if (num(j.year)) meta.push(String(Math.floor(num(j.year))));\n  if (txt(j.area)) meta.push(txt(j.area));\n  if (txt(j.language)) meta.push(txt(j.language));\n  if (txt(j.remarks)) meta.push(txt(j.remarks));\n  if (meta.length) descLines.push(meta.join(' · '));\n  if (directors.length) descLines.push('导演：' + directors.slice(0, 6).join(' / '));\n  if (actors.length) descLines.push('主演：' + actors.slice(0, 12).join(' / '));\n  if (txt(j.description)) descLines.push('', txt(j.description));\n  const ec = epCounts(j);\n  return {\n    id: rememberId(sid),\n    title: txt(j.title) || '未知标题',\n    description: descLines.join('\\n'),\n    cover: absUrl(j.poster_url || j.backdrop_url || j.carousel_url),\n    tags: cardTags(j),\n    score: num(j.score) || num(j.rating) || num(j.douban_score),\n    episode_count: episodes.length || ec.cur,\n    total_episodes: Math.max(ec.total, episodes.length),\n    episodes: episodes,\n    counts: { collect: Math.floor(num(j.collect_count) || num(j.favorite_count)), comment: Math.floor(num(j.comment_count)), hot: Math.floor(num(j.heat) || num(j.hot) || num(j.play_count)), like: Math.floor(num(j.like_count)) },\n    author: { id: 1, name: directors.length ? directors[0] : '懂片帝', avatar: '' },\n    is_finished: ec.finished,\n    is_original: 0\n  };\n}\nfunction related(input) {\n  const sid = siteIdOf(input && input.id);\n  const j = detailRaw(sid);\n  const genres = (Array.isArray(j.genres) ? j.genres : []).filter(txt);\n  const params = { sort: 'heat_desc' };\n  if (genres.length) params.genre = genres[0];\n  else if (txt(j.area)) params.area = txt(j.area);\n  const p = pageOf(api(browseUrl(txt(j.kind), params, 1, 20)), 1, 20);\n  const selfId = rememberId(sid);\n  return { items: p.items.filter(function (it) { return it.id !== selfId; }).slice(0, 12) };\n}\n\n/* ---- 播放 ---- */\nconst OFFICIAL_HOST = /ixigua|byteimg|bytetos|onewsvod|toutiaovod|volccdn|bytedance|pstatp|douyinvod|cmecloud|wikjdd/i;\nfunction is4K(o) {\n  const lbl = txt(o && o.label), pid = txt(o && o.provider_id).toLowerCase();\n  return /4k/i.test(lbl) || pid.indexOf('4k') >= 0 || pid === 'bytevod-lv5';\n}\nfunction ticketOf(o) {\n  if (txt(o && o.resolve_ticket)) return txt(o.resolve_ticket);\n  const u = txt(o && o.url);\n  return u.indexOf('resolve://') === 0 ? u.slice(10) : '';\n}\nfunction ticketRank(o) {\n  const pid = txt(o && o.provider_id).toLowerCase(), lbl = txt(o && o.label);\n  if (pid === 'bytevod-lv5') return 110;\n  if (pid === 'bytevod-cloudflare-4k') return 105;\n  if (/4k/i.test(lbl) || pid.indexOf('4k') >= 0) return 100;\n  if (pid === 'bytevod-lv2') return 85;\n  if (pid === 'bytevod-lv3') return 82;\n  if (pid === 'official-v') return 80;\n  if (pid === 'bytevod-yun-1080') return 75;\n  if (pid === 'dong') return 70;\n  if (/1080p/i.test(lbl)) return 60;\n  return 40;\n}\nfunction streamOf(o, line) {\n  const src = line || o;\n  const url = txt(src && src.url);\n  if (!/^https:\\/\\/[^\\/:?#]+(?::443)?(?:\\/|\\?|#|$)/i.test(url)) return null;\n  if (/\\.(html?|shtml|php|jsp|aspx)(\\?|#|$)/i.test(url)) return null;\n  const label = txt(o && o.label) || txt(src && src.label) || txt(o && o.provider_name) || txt(o && o.provider_id) || '线路';\n  return { label: label.slice(0, 32), url: url, is4k: is4K(o), official: txt(o && o.resolve_mode) === 'parse' || OFFICIAL_HOST.test(url) };\n}\nfunction resolveTicket(ticket) {\n  let r = apiCall('POST', '/v1/playback/resolve-line?view=compact', { ticket: ticket });\n  if (r.status === 401 && ensureSession(true)) {\n    r = apiCall('POST', '/v1/playback/resolve-line?view=compact', { ticket: ticket });\n  }\n  return r;\n}\nfunction playback(input) {\n  const sid = siteIdOf(input && input.id);\n  const ep = Math.max(1, Math.floor(num(input && input.ep)) || 1);\n  const j = detailRaw(sid);\n  let rawEps = Array.isArray(j.episodes) ? j.episodes : [];\n  if (rawEps.length < num(j.episode_count)) {\n    try { const more = fetchEpisodes(sid, j.episode_count); if (more.length > rawEps.length) rawEps = more; } catch (e) {}\n  }\n  let epToken = '', epTitle = '';\n  for (let i = 0; i < rawEps.length; i++) {\n    const n = Math.floor(num(rawEps[i].number) || num(rawEps[i].episode_number)) || (i + 1);\n    if (n === ep) { epToken = txt(rawEps[i].token) || txt(rawEps[i].id); epTitle = txt(rawEps[i].title) || txt(rawEps[i].display_name); break; }\n  }\n  if (!epToken && rawEps[ep - 1]) epToken = txt(rawEps[ep - 1].token) || txt(rawEps[ep - 1].id);\n  if (!epToken) throw new Error('该集不存在');\n  const pj = api('/v1/playback/episodes/' + encodeURIComponent(epToken));\n  const opts = Array.isArray(pj.line_options) ? pj.line_options : [];\n  const streams = [], tickets = [], seen = {};\n  function push(st) {\n    if (!st || seen[st.url]) return;\n    seen[st.url] = 1;\n    streams.push(st);\n  }\n  for (let i = 0; i < opts.length; i++) {\n    const o = opts[i];\n    if (!o || typeof o !== 'object') continue;\n    const tk = ticketOf(o);\n    if (tk) { tickets.push({ opt: o, ticket: tk, rank: ticketRank(o) }); continue; }\n    if (txt(o.resolve_mode) === 'direct' || o.resolved === true) push(streamOf(o, null));\n  }\n  if (tickets.length) {\n    tickets.sort(function (a, b) { return b.rank - a.rank; });\n    const toResolve = [];\n    let non4k = 2;\n    for (let i = 0; i < tickets.length && toResolve.length < 4; i++) {\n      if (is4K(tickets[i].opt)) toResolve.push(tickets[i]);\n      else if (non4k > 0) { toResolve.push(tickets[i]); non4k--; }\n    }\n    if (toResolve.length && ensureSession(false)) {\n      for (let i = 0; i < toResolve.length; i++) {\n        try {\n          const r = resolveTicket(toResolve[i].ticket);\n          if (r.status === 429 || r.status === 402) break;\n          if (r.status >= 200 && r.status < 300 && r.json && r.json.line) push(streamOf(toResolve[i].opt, r.json.line));\n        } catch (e) {}\n      }\n    }\n  }\n  if (!streams.length) throw new Error('该集没有可直连的播放源');\n  streams.sort(function (a, b) {\n    const ra = (a.is4k ? 2 : 0) + (a.official ? 1 : 0);\n    const rb = (b.is4k ? 2 : 0) + (b.official ? 1 : 0);\n    return rb - ra;\n  });\n  const qualities = [];\n  const usedLabel = {};\n  for (let i = 0; i < streams.length && qualities.length < 16; i++) {\n    let label = streams[i].label;\n    if (usedLabel[label]) label = (label + ' ' + (i + 1)).slice(0, 32);\n    usedLabel[label] = 1;\n    qualities.push({ id: 'line' + (i + 1), label: label, url: streams[i].url, default: i === 0, badge: streams[i].is4k ? '4K' : undefined });\n  }\n  const out = {\n    id: rememberId(sid),\n    ep: ep,\n    title: (txt(j.title) || '懂片帝') + (epTitle ? ' ' + epTitle : ' 第' + ep + '集'),\n    duration: 0,\n    video_url: streams[0].url,\n    streams: { main: streams[0].url },\n    qualities: qualities,\n    headers: { Referer: BASE + '/', 'User-Agent': UA }\n  };\n  try {\n    const dm = danmakuItems(epToken);\n    if (dm.length) out.danmaku = { items: dm };\n  } catch (e) {}\n  return out;\n}\nfunction fetchJsonish(url) {\n  try {\n    const r = host.fetch({ url: url, headers: { 'user-agent': UA, referer: BASE + '/' }, timeoutMs: 15000 });\n    if (!r.ok) return null;\n    const t = String(r.text || '').trim();\n    if (t.charAt(0) === '{' || t.charAt(0) === '[') return JSON.parse(t);\n    const rb = host.fetch({ url: url, headers: { 'user-agent': UA, referer: BASE + '/' }, timeoutMs: 15000, responseType: 'base64' });\n    if (!rb.ok || !rb.bodyBase64) return null;\n    return JSON.parse(host.crypto.gunzip(rb.bodyBase64).text || '');\n  } catch (e) { return null; }\n}\nfunction danmakuItems(epToken) {\n  let src;\n  try { src = api('/v1/danmuku/episodes/' + encodeURIComponent(epToken) + '/source'); } catch (e) { return []; }\n  if (!src || src.status !== 'ready' || !txt(src.manifestUrl)) return [];\n  const manifestUrl = txt(src.manifestUrl);\n  const manifest = fetchJsonish(manifestUrl);\n  if (!manifest || !Array.isArray(manifest.segments)) return [];\n  const timebaseMs = txt(manifest.timebase) === 'milliseconds';\n  const items = [];\n  for (let i = 0; i < manifest.segments.length && items.length < DM_MAX; i++) {\n    const seg = manifest.segments[i];\n    if (!seg || !txt(seg.url) || num(seg.count) === 0) continue;\n    let segUrl = txt(seg.url);\n    if (!/^https?:\\/\\//i.test(segUrl)) {\n      const base = manifestUrl.split('?')[0].split('/');\n      base.pop();\n      segUrl = base.join('/') + '/' + segUrl.replace(/^\\.\\//, '');\n    }\n    const data = fetchJsonish(segUrl);\n    if (!data || !Array.isArray(data.items)) continue;\n    for (let k = 0; k < data.items.length && items.length < DM_MAX; k++) {\n      const row = data.items[k];\n      if (!Array.isArray(row) || row.length < 5) continue;\n      const t = Number(row[0]);\n      const text = txt(String(row[4] == null ? '' : row[4]));\n      if (!isFinite(t) || !text) continue;\n      const mode = Number(row[1]);\n      items.push({\n        t: Math.max(0, timebaseMs ? t / 1000 : t),\n        m: mode === 4 ? 4 : (mode === 5 ? 5 : 1),\n        c: typeof row[2] === 'number' && row[2] >= 0 ? Math.floor(row[2]) & 0xffffff : 0xffffff,\n        text: text.slice(0, 200)\n      });\n    }\n  }\n  items.sort(function (a, b) { return a.t - b.t; });\n  return items;\n}\n\n/* ---- 账号（网页登录 Cookie） ---- */\nconst META_KEY = 'dp:meta:v1';\nfunction rememberMeta(sid, j) {\n  try {\n    const o = JSON.parse(host.storage.get(META_KEY) || '{}');\n    o[sid] = { title: txt(j.title), cover: absUrl(j.poster_url || j.backdrop_url), kind: txt(j.kind), area: txt(j.area), year: Math.floor(num(j.year)), genres: (Array.isArray(j.genres) ? j.genres : []).filter(txt).slice(0, 6), at: Date.now() };\n    const ks = Object.keys(o);\n    if (ks.length > 200) { ks.sort(function (a, b) { return (o[a].at || 0) - (o[b].at || 0); }); for (let i = 0; i < ks.length - 200; i++) delete o[ks[i]]; }\n    host.storage.set(META_KEY, JSON.stringify(o));\n  } catch (e) {}\n}\nfunction metaFor(sid) {\n  try {\n    const o = JSON.parse(host.storage.get(META_KEY) || '{}');\n    if (o[sid] && o[sid].title) return o[sid];\n  } catch (e) {}\n  const j = detailRaw(sid);\n  rememberMeta(sid, j);\n  return { title: txt(j.title), cover: absUrl(j.poster_url || j.backdrop_url), kind: txt(j.kind), area: txt(j.area), year: Math.floor(num(j.year)), genres: (Array.isArray(j.genres) ? j.genres : []).filter(txt).slice(0, 6) };\n}\nfunction cookieOf() {\n  const t = host.auth && host.auth.token ? String(host.auth.token).trim() : '';\n  return t;\n}\nfunction userSnapshot(cookie) {\n  const r = apiCall('GET', '/v1/users/me', null, cookie || undefined);\n  if (r.status !== 200 || !r.json || r.json.authenticated !== true) return null;\n  const u = r.json;\n  const nick = txt(u.display_name) || txt(u.nickname) || txt(u.name);\n  if (!nick) return null;\n  const av = (u.avatar && (txt(u.avatar.url) || txt(u.avatar.image_url))) || txt(u.avatar_url);\n  return { id: hashId('user:' + (txt(u.id) || nick)), nickname: nick, username: nick, avatar: absUrl(av) };\n}\nfunction login(input) {\n  const cookie = txt(input && (input.cookie || input.token || input.password));\n  if (!cookie) throw new Error('请粘贴懂片帝网页登录 Cookie');\n  const user = userSnapshot(cookie);\n  if (!user) throw new Error('Cookie 无效或已过期，请重新在浏览器登录 dongpian15.com 后复制');\n  return { token: cookie, user: user };\n}\nfunction me() {\n  const user = userSnapshot(cookieOf());\n  if (!user) throw new Error('NEED_LOGIN: 账号未登录');\n  return { user: user };\n}\nfunction logout() {\n  try { apiCall('POST', '/v1/users/logout', {}, cookieOf() || undefined); } catch (e) {}\n  sessionReady = false;\n  return { ok: true };\n}\nfunction librarySync(ops) {\n  return apiCall('POST', '/v1/users/me/library/sync', { ops: ops }, cookieOf() || undefined);\n}\nfunction opId(type, sid) { return 'hghubx-' + type + '-' + String(sid).slice(-10) + '-' + Date.now() + '-' + randHex(3); }\nfunction collect(input) {\n  const sid = siteIdOf(input && input.id);\n  const on = !!(input && input.on);\n  let op;\n  if (on) {\n    const m = metaFor(sid);\n    op = { op_id: opId('fav', sid), type: 'favorite_upsert', payload: { variant_id: sid, title: m.title || undefined, poster_url: m.cover || undefined, content_kind: m.kind || undefined, year: m.year || undefined, card: { id: sid, variant_id: sid, title: m.title || undefined, poster_url: m.cover || undefined, content_kind: m.kind || undefined } } };\n  } else {\n    op = { op_id: opId('unfav', sid), type: 'favorite_delete', variant_id: sid };\n  }\n  const r = librarySync([op]);\n  if (r.status === 401) throw new Error('SRC_COOKIE_REQUIRED: 未登录懂片帝账号');\n  if (r.status < 200 || r.status >= 300) throw new Error('收藏同步失败 HTTP ' + r.status);\n  return { ok: true };\n}\nfunction accountHistory(input) {\n  const page = Math.max(1, Math.floor(num(input && input.page)) || 1);\n  const size = Math.min(40, Math.max(1, Math.floor(num(input && input.size)) || 20));\n  const r = apiCall('GET', '/v1/users/me/history?limit=' + size + (page > 1 ? '&page=' + page : ''), null, cookieOf() || undefined);\n  if (r.status === 401) throw new Error('SRC_COOKIE_REQUIRED: 未登录懂片帝账号');\n  if (r.status !== 200 || !r.json) throw new Error('HTTP ' + r.status + ' 历史读取失败');\n  const raw = Array.isArray(r.json.items) ? r.json.items : [];\n  const items = [];\n  for (let i = 0; i < raw.length; i++) {\n    const e = raw[i] || {};\n    const sid = txt(e.variant_id) || txt(e.id) || txt(e.work_id);\n    if (!sid) continue;\n    const vid = rememberId(sid);\n    items.push({ id: vid, video_id: vid, target_type: 'video', last_ep: Math.max(1, Math.floor(num(e.episode_number)) || 1), updated_at: txt(e.updated_at) || txt(e.watched_at) });\n  }\n  return { items: items, pagination: { page: page, pages: items.length >= size ? page + 1 : page, size: size, total: (page - 1) * size + items.length } };\n}\nfunction accountHistoryRecord(input) {\n  const sid = siteIdOf(input && input.videoId);\n  const ep = Math.max(1, Math.floor(num(input && input.ep)) || 1);\n  const m = metaFor(sid);\n  const r = librarySync([{ op_id: opId('h', sid), type: 'history_upsert', payload: { variant_id: sid, title: m.title || undefined, poster_url: m.cover || undefined, content_kind: m.kind || undefined, episode_number: ep, watched_at: new Date().toISOString() } }]);\n  if (r.status === 401) throw new Error('SRC_COOKIE_REQUIRED: 未登录懂片帝账号');\n  return { ok: r.status >= 200 && r.status < 300 };\n}\nfunction accountHistoryDelete(input) {\n  const ids = Array.isArray(input && input.ids) ? input.ids : [];\n  const ops = [];\n  for (let i = 0; i < ids.length; i++) {\n    try { ops.push({ op_id: opId('hdel', siteIdOf(ids[i])), type: 'history_delete', variant_id: siteIdOf(ids[i]) }); } catch (e) {}\n  }\n  if (ops.length) librarySync(ops);\n  return { ok: true };\n}\n\nmodule.exports = {\n  init: function () { return { ok: true }; },\n  home: home,\n  search: search,\n  category: category,\n  categories: categories,\n  topics: topics,\n  topic: topic,\n  tags: tags,\n  tagVideos: tagVideos,\n  rank: rank,\n  searchHot: searchHot,\n  detail: detail,\n  related: related,\n  playback: playback,\n  login: login,\n  logout: logout,\n  me: me,\n  collect: collect,\n  accountHistory: accountHistory,\n  accountHistoryRecord: accountHistoryRecord,\n  accountHistoryDelete: accountHistoryDelete\n};\n",
+      "updateUrls": [
+        "https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/video/dongpiandi.json"
+      ]
     }
   ]
 }
