@@ -1,0 +1,13 @@
+{
+  "name": "HGhubX 小说源",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/novel/haitang30.json",
+      "kind": "novel"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/novel/yuwanbook.json",
+      "kind": "novel"
+    }
+  ]
+}

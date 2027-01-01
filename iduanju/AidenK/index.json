@@ -1,0 +1,142 @@
+{
+  "updated": "2026-12-24",
+  "plugins": [
+    {
+      "id": "com.iduanju.anich",
+      "name": "AniCh",
+      "version": "0.1.2",
+      "file": "anich-video-0.1.2.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/anich-video-0.1.2.idjplugin",
+      "notes": "账号字段声明 group=account，宿主直接把它渲染到「账号与云同步」区并支持账号密码登录；补 accountProfile/accountLogout"
+    },
+    {
+      "id": "com.idj.gangjuwang",
+      "name": "港剧网",
+      "version": "1.0.2",
+      "file": "gangjuwang-1.0.2.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/gangjuwang-1.0.2.idjplugin",
+      "notes": "修复搜索字段位前导短横线，搜索不再恒空"
+    },
+    {
+      "id": "com.idj.tjtv",
+      "name": "泰剧TV",
+      "version": "3.2.3",
+      "file": "taijutv-3.2.3.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/taijutv-3.2.3.idjplugin",
+      "notes": "加载提速：详情补集数 12 路并发、整盘预算 1.5s、页面与集数内存缓存（列表 60s/详情 3min）"
+    },
+    {
+      "id": "com.dongpian.video",
+      "name": "懂片帝",
+      "version": "1.6.0",
+      "file": "dongpiandi-1.6.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/dongpiandi-1.6.0.idjplugin",
+      "notes": "新增「推荐」12 个片单；电视剧加古装/悬疑、电影加动画/剧情，共 9 组 60 个分类"
+    },
+    {
+      "id": "com.kanju2.video",
+      "name": "看剧AI",
+      "type": "video",
+      "version": "1.0.0",
+      "file": "kanju2-1.0.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/kanju2-1.0.0.idjplugin",
+      "notes": "新站点 kanju2.ai：9 组 60 分类（推荐/本周追剧/7 频道），支持筛选、搜索、多线路播放、弹幕与账号同步"
+    },
+    {
+      "id": "com.idj.tibiu.novel",
+      "name": "TIBIU小说在线",
+      "type": "novel",
+      "version": "1.0.0",
+      "file": "tibiu-novel-1.0.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/tibiu-novel-1.0.0.idjplugin",
+      "notes": "站点 comic.tibiu.net/book 小说分区：推荐 2 + 榜单 4 + 分类 5，共 11 个分类；搜索/详情/目录/正文全通"
+    },
+    {
+      "id": "com.idj.blxsw",
+      "name": "耽美小说网",
+      "version": "1.0.0",
+      "file": "blxsw-novel-1.0.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/blxsw-novel-1.0.0.idjplugin",
+      "notes": "新站点接入：m.blxsw.cc 耽美/BL 完本文库，9 频道 + 3 个榜单/推荐列表，搜索走 EmpireCMS 表单（POST + searchid 翻页）；正文按字符分页，章节=页"
+    },
+    {
+      "id": "com.idj.fushuw",
+      "name": "福书网",
+      "type": "novel",
+      "version": "1.0.0",
+      "file": "fushuw-novel-1.0.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/fushuw-novel-1.0.0.idjplugin",
+      "notes": "新站点 m.fushuw.org：9 频道 + 推荐/最新/周月榜/年度榜共 17 分类；搜索、详情、正文全通；书页无章节目录，按「页」呈现"
+    },
+    {
+      "id": "com.idj.fumanhua",
+      "name": "腐漫画",
+      "type": "comic",
+      "version": "1.0.2",
+      "file": "fumanhua-comic-1.0.2.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/fumanhua-comic-1.0.2.idjplugin",
+      "notes": "分组去掉与 App 首页重复的「推荐」，改为 今日更新/今日热门/近期更新/阅读排行；切分组缓存与空闲预热"
+    },
+    {
+      "id": "com.idj.boylove.novel",
+      "name": "香香腐宅小说",
+      "version": "1.0.0",
+      "file": "boylove-novel-1.0.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/boylove-novel-1.0.0.idjplugin",
+      "notes": "新站点接入：小说频道（同站漫画接口，类型固定位=2）；8 个分组、搜索、全量目录、整章正文；四域名自动回退，已在真站跑通全部入口"
+    },
+    {
+      "id": "com.idj.tibiu",
+      "name": "TIBIU漫画在线",
+      "version": "1.2.1",
+      "file": "tibiu.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/tibiu.idjplugin",
+      "notes": "分类只保留「类型」（4 项）与「排行榜」（7 榜）两组，其余筛选项留在筛选面板"
+    },
+    {
+      "id": "com.idj.boylove",
+      "name": "香香腐宅",
+      "type": "comic",
+      "version": "1.0.4",
+      "file": "boylove-comic-1.0.4.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/boylove-comic-1.0.4.idjplugin",
+      "notes": "分类页精简为 4 个 chip：全部漫画（最近更新/人气）＋分类（连载中/已完结）；修掉 1.0.2 里 cate 固定写 1 导致「全部漫画」只出韩漫的问题；地区/类型/题材不铺 chip，站点排行榜页 404 不设榜单"
+    },
+    {
+      "id": "com.idj.getav",
+      "name": "GetAV",
+      "type": "video",
+      "version": "1.0.1",
+      "file": "getav-1.0.1.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/getav-1.0.1.idjplugin",
+      "notes": "分类按站点真实维度重铺，共 20 个 chip 且不显示分组标题：sortBy=updatedAt/releaseDate/rating、uc=true、/api/genres 的 10 个类型、year=2021~2026；20 个 chip 真站翻页全绿，详情 7 集 / 播放 HLS / 搜索均跑通"
+    },
+    {
+      "id": "com.haitang30.novel",
+      "name": "海棠文学",
+      "type": "novel",
+      "version": "1.0.1",
+      "file": "haitang30-novel-1.0.1.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/haitang30-novel-1.0.1.idjplugin",
+      "notes": "修复真机乱码：站点 Content-Type 无 charset，宿主按 UTF-8 解 GBK 正文；改 base64 取原始字节后插件内 GBK 解码"
+    },
+    {
+      "id": "com.sosadfun.novel",
+      "name": "废文网",
+      "type": "novel",
+      "version": "1.0.0",
+      "file": "sosadfun-novel-1.0.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/sosadfun-novel-1.0.0.idjplugin",
+      "notes": "新站点接入：废文网多镜像自动切换（废文.com/.net/.link/www/sosad.fun），插件内 WebView 登录，频道/搜索/详情目录/正文；待真机验证"
+    },
+    {
+      "id": "com.thisav.video",
+      "name": "ThisAV",
+      "type": "video",
+      "version": "1.0.0",
+      "file": "thisav-video-1.0.0.idjplugin",
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/thisav-video-1.0.0.idjplugin",
+      "notes": "新站点接入：ThisAV/MissAV 系镜像，dm 前缀归一化，最近更新/新作上市/无码+番号搜索+HLS 多路提取；待真机验证播放源"
+    }
+  ]
+}

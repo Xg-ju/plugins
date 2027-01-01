@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "manifest": {
+    "schemaVersion": 1,
+    "id": "com.idj.tibiu",
+    "name": "TIBIU漫画在线",
+    "version": "1.2.3",
+    "apiVersion": "1",
+    "description": "TIBIU漫画在线（comic.tibiu.net）：全部漫画（最近更新/热门）、类型（条漫/绘本/故事漫画/单幅）、状态（连载/完结）与 7 个排行榜，搜索、章节与原图阅读",
+    "author": "2004",
+    "runtime": {
+      "kind": "quickjs",
+      "entry": "inline"
+    },
+    "network": {
+      "origins": [
+        "https://comic.tibiu.net"
+      ],
+      "mediaOrigins": [
+        "https://s3-aws.tibiu.xyz",
+        "https://comic.tibiu.net"
+      ],
+      "publishOrigins": []
+    },
+    "capabilities": {
+      "home": true,
+      "search": true,
+      "catalog": {
+        "categories": true
+      },
+      "manga": true
+    },
+    "media": {
+      "imageHosts": [
+        "https://s3-aws.tibiu.xyz",
+        "https://comic.tibiu.net"
+      ],
+      "imageHeaders": {
+        "Referer": "https://comic.tibiu.net/"
+      },
+      "coverAspect": "portrait"
+    },
+    "kind": "manga",
+    "adult": true,
+    "tags": []
+  },
+  "code": "// TIBIU漫画在线 · HGhubX 漫画源（由 iDuanJu 插件 com.idj.tibiu 1.2.1 改写）\n// 全 JSON 接口（/index.php/api）：\n//   列表 /data/category_api?order/finish/theme/city/quality/audience/source/tag/page\n//   榜单 /rankdata/lists?type=day|week|month|top|fav|ticket|ascension&page=\n//   搜索 /data/search?key=&page=\n//   详情 /comic/detail?id= + 目录 /comic/chapter?mid=（章节正序）\n//   阅读 /data/pic?cid=（原图 URL，图床 s3-aws.tibiu.xyz）\n// 旧插件的 filterPanel（排序/状态/类型/地区/受众/来源/品质）在新契约里没有对应入口：\n// 类型与状态铺成分类 chip，category() 仍认 theme:/city:/aud:/src:/quality:/tag:/finish: 前缀 id。\nconst BASE = 'https://comic.tibiu.net';\nconst API = BASE + '/index.php/api';\nconst UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';\n\nfunction clean(t) {\n  return String(t == null ? '' : t)\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&quot;?br\\s*\\/?&quot;?/gi, ' ')\n    .replace(/&quot;?/g, '\"')\n    .replace(/&#40;?/g, '(')\n    .replace(/&#41;?/g, ')')\n    .replace(/&amp;/g, '&')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction abs(u) {\n  if (!u) return '';\n  const s = String(u).trim();\n  if (s.indexOf('//') === 0) return 'https:' + s;\n  if (s.charAt(0) === '/') return BASE + s;\n  return s.replace(/^http:\\/\\//, 'https://');\n}\n\nfunction api(path) {\n  const res = host.fetch({\n    url: API + path,\n    headers: {\n      Referer: BASE + '/',\n      'User-Agent': UA,\n      Accept: 'application/json, text/javascript, */*; q=0.01',\n      'X-Requested-With': 'XMLHttpRequest'\n    },\n    timeoutMs: 20000\n  });\n  if (!res.ok) throw new Error('站点返回 HTTP ' + res.status);\n  try {\n    return JSON.parse(String(res.text || '').replace(/^﻿/, ''));\n  } catch (e) {\n    throw new Error('接口返回不是 JSON');\n  }\n}\n\nfunction itemsOf(data) {\n  const list = Array.isArray(data) ? data : [];\n  const seen = {};\n  const out = [];\n  list.forEach(function (c) {\n    if (!c || !c.id || !c.name || seen[c.id]) return;\n    seen[c.id] = 1;\n    out.push({\n      id: String(c.id),\n      title: clean(c.name),\n      cover: abs(c.pic || c.picxa || c.picx),\n      remarks: clean(c.latest_chapter_name || c.chapter_name || c.serialize || '').replace(/^[：:·\\s]+/, ''),\n      author: clean(c.author || '')\n    });\n  });\n  return out;\n}\n\nfunction paged(res, page) {\n  const list = itemsOf(res && res.data);\n  const total = Number((res && res.total_pages) || 0);\n  return { items: list, hasMore: total ? page < total : list.length >= 10 };\n}\n\nconst CATEGORIES = [\n  { id: 'sort:addtime', name: '最近更新', group: '全部漫画' },\n  { id: 'sort:hits', name: '热门', group: '全部漫画' },\n\n  { id: 'theme:37', name: '条漫', group: '类型' },\n  { id: 'theme:35', name: '绘本', group: '类型' },\n  { id: 'theme:32', name: '故事漫画', group: '类型' },\n  { id: 'theme:36', name: '单幅', group: '类型' },\n\n  { id: 'finish:1', name: '连载', group: '状态' },\n  { id: 'finish:2', name: '完结', group: '状态' },\n\n  { id: 'rank:top', name: '人气榜', group: '排行榜' },\n  { id: 'rank:ticket', name: '月票榜', group: '排行榜' },\n  { id: 'rank:fav', name: '收藏榜', group: '排行榜' },\n  { id: 'rank:day', name: '今日榜', group: '排行榜' },\n  { id: 'rank:week', name: '本周榜', group: '排行榜' },\n  { id: 'rank:month', name: '本月榜', group: '排行榜' },\n  { id: 'rank:ascension', name: '上升榜', group: '排行榜' }\n];\nconst RANKS = ['day', 'week', 'month', 'top', 'fav', 'ticket', 'ascension'];\n\nfunction home() {\n  const r = paged(api('/data/category_api?order=addtime&page=1'), 1);\n  return { items: r.items, categories: CATEGORIES, hasMore: r.hasMore };\n}\n\nfunction category(args) {\n  const id = String((args && args.id) || '');\n  const page = Math.max(1, parseInt((args && args.page) || 1, 10) || 1);\n  if (id.indexOf('rank:') === 0) {\n    const t = id.slice(5);\n    if (RANKS.indexOf(t) < 0) throw new Error('没有这个榜单：' + t);\n    return paged(api('/rankdata/lists?type=' + t + '&page=' + page), page);\n  }\n  const m = id.match(/^(sort|theme|city|aud|src|quality|tag|finish):([0-9a-z_-]*)$/);\n  if (m) {\n    const key = {\n      sort: 'order', theme: 'theme', city: 'city', aud: 'audience',\n      src: 'source', quality: 'quality', tag: 'tag', finish: 'finish'\n    }[m[1]];\n    const val = m[1] === 'sort' ? (m[2] || 'addtime') : m[2];\n    return paged(api('/data/category_api?' + key + '=' + encodeURIComponent(val) + '&page=' + page), page);\n  }\n  return paged(api('/data/category_api?order=addtime&page=' + page), page);\n}\n\nfunction search(args) {\n  const kw = clean(String((args && args.keyword) || ''));\n  const page = Math.max(1, parseInt((args && args.page) || 1, 10) || 1);\n  if (!kw) return { items: [], hasMore: false };\n  return paged(api('/data/search?key=' + encodeURIComponent(kw) + '&page=' + page), page);\n}\n\nfunction detail(args) {\n  const id = String((args && args.id) || '').trim();\n  if (!/^\\d+$/.test(id)) throw new Error('无效的漫画 id');\n  const res = api('/comic/detail?id=' + id);\n  const d = (res && res.data) || {};\n  if (!d.name) throw new Error('漫画不存在：' + id);\n  const ch = api('/comic/chapter?mid=' + id);\n  const seen = {};\n  const chapters = [];\n  (Array.isArray(ch && ch.data) ? ch.data : []).forEach(function (c) {\n    if (!c || !c.id || seen[c.id]) return;\n    seen[c.id] = 1;\n    chapters.push({ id: String(c.id), title: clean(c.name) || '章节' });\n  });\n  const serialize = clean(d.serialize || '');\n  const tags = [];\n  (Array.isArray(d.tags) ? d.tags : []).forEach(function (t) {\n    const name = clean(typeof t === 'string' ? t : (t && t.name));\n    if (name && tags.indexOf(name) < 0) tags.push(name);\n  });\n  return {\n    title: clean(d.name),\n    cover: abs(d.pic || d.picx),\n    author: clean(d.author || [d.txt_author, d.pic_author].filter(Boolean).join(' / ')),\n    desc: clean(d.content || d.summary || ''),\n    tags: tags,\n    status: /完结/.test(serialize) ? 'completed' : (/连载/.test(serialize) ? 'ongoing' : ''),\n    latestChapter: (d.latest_chapter && clean(d.latest_chapter.name))\n      || (chapters.length ? chapters[chapters.length - 1].title : ''),\n    chapters: chapters\n  };\n}\n\nfunction pages(args) {\n  const cid = String((args && (args.chapterId || args.id)) || '').trim();\n  if (!/^\\d+$/.test(cid)) throw new Error('无效的章节 id');\n  const res = api('/data/pic?cid=' + cid);\n  const seen = {};\n  const images = [];\n  (Array.isArray(res && res.data) ? res.data : []).forEach(function (p) {\n    const u = abs(p && p.img);\n    if (!/^https:\\/\\//.test(u) || seen[u]) return;\n    seen[u] = 1;\n    images.push(u);\n  });\n  if (!images.length) throw new Error('章节里没有找到图片（可能需登录/付费）：' + cid);\n  return { images: images };\n}\n\nmodule.exports = { home: home, category: category, search: search, detail: detail, pages: pages };\n",
+  "updateUrls": [
+    "https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/manga/tibiu.json"
+  ]
+}

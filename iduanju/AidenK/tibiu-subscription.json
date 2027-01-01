@@ -1,0 +1,14 @@
+{
+  "name": "TIBIU漫画在线",
+  "plugins": [
+    {
+      "id": "com.idj.tibiu",
+      "name": "TIBIU漫画在线",
+      "type": "comic",
+      "version": "1.2.1",
+      "description": "TIBIU漫画在线（comic.tibiu.net）：分类分「类型」（条漫/绘本/故事漫画/单幅）与「排行榜」（7 个榜）两组，筛选面板含排序/状态/类型/地区/受众/来源/品质，搜索、章节与原图阅读",
+      "manifest": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/tibiu.idjplugin"
+    }
+  ],
+  "cms": []
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "香香腐宅",
+    "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/venera/xiangxiangfuzhai.js",
+    "version": "1.0.0",
+    "description": "香香腐宅 Venera 漫画源"
+  },
+  {
+    "name": "TIBIU漫画在线",
+    "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/venera/tibiu.js",
+    "version": "1.0.0",
+    "description": "TIBIU漫画在线 Venera 漫画源"
+  }
+]
