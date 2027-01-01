@@ -1,0 +1,117 @@
+{
+  "apiVersion": 2,
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "kind": "shelves",
+      "title": "推荐"
+    },
+    {
+      "id": "original",
+      "kind": "grid",
+      "title": "蓝果原创"
+    },
+    {
+      "id": "duanju",
+      "kind": "grid",
+      "title": "男同短剧"
+    },
+    {
+      "id": "gv",
+      "kind": "grid",
+      "title": "男同GV"
+    },
+    {
+      "id": "ai-drama",
+      "kind": "grid",
+      "title": "AI短剧"
+    },
+    {
+      "id": "urban",
+      "kind": "grid",
+      "title": "都市"
+    },
+    {
+      "id": "xiaoyuan",
+      "kind": "grid",
+      "title": "校园"
+    },
+    {
+      "id": "qihuan",
+      "kind": "grid",
+      "title": "奇幻"
+    },
+    {
+      "id": "zhichang",
+      "kind": "grid",
+      "title": "职场"
+    },
+    {
+      "id": "sm",
+      "kind": "grid",
+      "title": "sm"
+    },
+    {
+      "id": "gufeng",
+      "kind": "grid",
+      "title": "古风"
+    },
+    {
+      "id": "xianxia",
+      "kind": "grid",
+      "title": "仙侠"
+    },
+    {
+      "id": "rural",
+      "kind": "grid",
+      "title": "乡村"
+    },
+    {
+      "id": "youth",
+      "kind": "grid",
+      "title": "青春"
+    },
+    {
+      "id": "mystery",
+      "kind": "grid",
+      "title": "悬疑"
+    },
+    {
+      "id": "dananzhu",
+      "kind": "grid",
+      "title": "大男主"
+    }
+  ],
+  "entry": "plugin.js",
+  "group": "vod_drama",
+  "id": "languo",
+  "label": "蓝果短剧",
+  "name": "蓝果短剧",
+  "network": {
+    "allowedHosts": [
+      "languodrama.com",
+      "www.languodrama.com",
+      "uuy0.glwpuomx.cc",
+      "rdxzyp.glwpuomx.cc",
+      "olfon.glwpuomx.cc",
+      "srei.glwpuomx.cc",
+      "ufml.glwpuomx.cc",
+      "tk37pp.glwpuomx.cc",
+      "glwpuomx.cc",
+      "pic.efzstic.cn",
+      "tp6.efzstic.cn",
+      "efzstic.cn",
+      "yd-kauj-hls.bustvg.cn",
+      "bustvg.cn"
+    ],
+    "baseUrl": "https://languodrama.com",
+    "imageReferer": "https://languodrama.com/"
+  },
+  "version": "1.0.0"
+}
