@@ -92,6 +92,21 @@
       "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/languo/manifest.json"
     },
     {
+      "id": "huangguo",
+      "name": "黄果短剧",
+      "label": "黄果短剧",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "黄果短剧",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/huangguo/manifest.json"
+    },
+    {
       "id": "boylove-comic",
       "name": "香香腐宅",
       "label": "香香腐宅",

@@ -1,0 +1,139 @@
+{
+  "apiVersion": 2,
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "kind": "shelves",
+      "title": "推荐"
+    },
+    {
+      "id": "ai-duanju",
+      "kind": "grid",
+      "title": "AI短剧"
+    },
+    {
+      "id": "ai-manju",
+      "kind": "grid",
+      "title": "AI漫剧"
+    },
+    {
+      "id": "rank-hot",
+      "kind": "grid",
+      "title": "热播榜"
+    },
+    {
+      "id": "rank-recommend",
+      "kind": "grid",
+      "title": "推荐榜"
+    },
+    {
+      "id": "rank-potential",
+      "kind": "grid",
+      "title": "飙升榜"
+    },
+    {
+      "id": "original",
+      "kind": "grid",
+      "title": "黄果原创"
+    },
+    {
+      "id": "tag-都市",
+      "kind": "grid",
+      "title": "都市"
+    },
+    {
+      "id": "tag-现代",
+      "kind": "grid",
+      "title": "现代"
+    },
+    {
+      "id": "tag-大男主",
+      "kind": "grid",
+      "title": "大男主"
+    },
+    {
+      "id": "tag-校园",
+      "kind": "grid",
+      "title": "校园"
+    },
+    {
+      "id": "tag-系统",
+      "kind": "grid",
+      "title": "系统"
+    },
+    {
+      "id": "tag-奇幻",
+      "kind": "grid",
+      "title": "奇幻"
+    },
+    {
+      "id": "tag-古风",
+      "kind": "grid",
+      "title": "古风"
+    },
+    {
+      "id": "tag-脑洞",
+      "kind": "grid",
+      "title": "脑洞"
+    },
+    {
+      "id": "tag-甜宠",
+      "kind": "grid",
+      "title": "甜宠"
+    },
+    {
+      "id": "tag-职场",
+      "kind": "grid",
+      "title": "职场"
+    },
+    {
+      "id": "tag-穿越",
+      "kind": "grid",
+      "title": "穿越"
+    }
+  ],
+  "entry": "plugin.js",
+  "group": "vod_drama",
+  "id": "huangguo",
+  "label": "黄果短剧",
+  "name": "黄果短剧",
+  "network": {
+    "allowedHosts": [
+      "huangguoai.com",
+      "www.huangguoai.com",
+      "d2f1636icqru0f.cloudfront.net",
+      "d2prlw64zv3q3a.cloudfront.net",
+      "xjtu.ywgsvvogk.cc",
+      "fdu.ywgsvvogk.cc",
+      "nju.ywgsvvogk.cc",
+      "sdu.ywgsvvogk.cc",
+      "pku.ywgsvvogk.cc",
+      "zju.ywgsvvogk.cc",
+      "whu.ywgsvvogk.cc",
+      "ywgsvvogk.cc",
+      "pic.efzstic.cn",
+      "tp1.efzstic.cn",
+      "efzstic.cn",
+      "pic.elcvgx.com",
+      "tp.elcvgx.com",
+      "elcvgx.com",
+      "pic.qnlycc.cn",
+      "qnlycc.cn",
+      "yd-lphu-hls.bustvg.cn",
+      "bustvg.cn",
+      "yd-lphu-hls.tjyyjk.cn",
+      "tjyyjk.cn",
+      "yd-lphu-hls.hzjvlo.cn",
+      "hzjvlo.cn"
+    ],
+    "baseUrl": "https://huangguoai.com",
+    "imageReferer": "https://huangguoai.com/"
+  },
+  "version": "1.0.0"
+}
