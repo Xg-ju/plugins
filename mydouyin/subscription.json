@@ -14,7 +14,8 @@
         "detail",
         "search"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/anich/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/anich/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/anich/icon.png"
     },
     {
       "id": "gangjuwang",
@@ -29,7 +30,8 @@
         "detail",
         "search"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/gangjuwang/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/gangjuwang/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/gangjuwang/icon.png"
     },
     {
       "id": "taijutv",
@@ -44,7 +46,8 @@
         "detail",
         "search"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/taijutv/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/taijutv/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/taijutv/icon.png"
     },
     {
       "id": "getav",
@@ -59,7 +62,8 @@
         "detail",
         "search"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/getav/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/getav/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/getav/icon.png"
     },
     {
       "id": "thisav",
@@ -74,7 +78,8 @@
         "detail",
         "search"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/thisav/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/thisav/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/thisav/icon.png"
     },
     {
       "id": "languo",
@@ -89,7 +94,8 @@
         "detail",
         "search"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/languo/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/languo/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/languo/icon.png"
     },
     {
       "id": "huangguo",
@@ -104,7 +110,8 @@
         "detail",
         "search"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/huangguo/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/huangguo/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/huangguo/icon.png"
     },
     {
       "id": "boylove-comic",
@@ -120,7 +127,8 @@
         "search",
         "comic"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-comic/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-comic/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-comic/icon.png"
     },
     {
       "id": "tibiu-comic",
@@ -136,7 +144,8 @@
         "search",
         "comic"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-comic/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-comic/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-comic/icon.png"
     },
     {
       "id": "boylove-novel",
@@ -152,7 +161,8 @@
         "search",
         "reader"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-novel/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-novel/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-novel/icon.png"
     },
     {
       "id": "blxsw",
@@ -168,7 +178,8 @@
         "search",
         "reader"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/blxsw/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/blxsw/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/blxsw/icon.png"
     },
     {
       "id": "fushuw",
@@ -184,7 +195,8 @@
         "search",
         "reader"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/fushuw/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/fushuw/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/fushuw/icon.png"
     },
     {
       "id": "tibiu-novel",
@@ -200,7 +212,8 @@
         "search",
         "reader"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-novel/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-novel/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-novel/icon.png"
     },
     {
       "id": "haitang30",
@@ -216,7 +229,8 @@
         "search",
         "reader"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/haitang30/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/haitang30/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/haitang30/icon.png"
     },
     {
       "id": "yuwanbook",
@@ -232,7 +246,8 @@
         "search",
         "reader"
       ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/yuwanbook/manifest.json"
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/yuwanbook/manifest.json",
+      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/yuwanbook/icon.png"
     }
   ]
 }
