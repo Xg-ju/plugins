@@ -107,7 +107,9 @@ export async function homeFeed(cursor) {
 
 const CHANNEL_PATHS = {
   latest: ['/zh/latest', '/zh/videos?sort=latest'],
+  hot: ['/zh/hot'],
   release: ['/zh/new-releases'],
+  subtitle: ['/zh/subtitle'],
   uncensored: ['/zh/uncensored'],
   '4k': ['/zh/4k'],
 };
@@ -149,10 +151,19 @@ function parseDetail(html, slug) {
   const genresBlock = (text.match(/"genres":\[([\s\S]{0,2000}?)\]/) || [])[1] || '';
   while ((m = sre.exec(genresBlock)) !== null) if (!genres.includes(m[1])) genres.push(m[1]);
   const desc = decodeEntities((html.match(/name="description" content="([^"]*)"/) || [])[1] || '');
+  // 详情 RSC 含 "views":N,"likes":N,"favorites":N
+  const stat = (k) => parseInt((text.match(new RegExp('"' + k + '":(\\d+)')) || [])[1] || '0', 10);
+  const fmt = (n) => n >= 10000 ? ((n / 10000).toFixed(1).replace(/\.0$/, '') + '万') : String(n);
+  const parts = [];
+  if (stat('views')) parts.push('浏览 ' + fmt(stat('views')));
+  if (stat('likes')) parts.push('点赞 ' + fmt(stat('likes')));
+  if (stat('favorites')) parts.push('收藏 ' + fmt(stat('favorites')));
+  const stats = parts.join(' · ');
   return {
-    id: slug, title, poster_url: poster, remarks: studio,
+    id: slug, title, poster_url: poster,
+    remarks: [studio, stats].filter(Boolean).join(' · '),
     score: '', year, genres: genres.slice(0, 10), actors: actors.slice(0, 12),
-    description: desc, playable: true,
+    description: stats ? (stats + (desc ? '\n' + desc : '')) : desc, playable: true,
   };
 }
 

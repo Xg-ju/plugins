@@ -128,13 +128,39 @@ function parseCards(html) {
   return cards;
 }
 
+// 首页按站点区块拆 shelf: <table class="title">...<strong>区块名</strong> 后跟该区书目
+function parseHomeSections(html) {
+  var chunks = String(html).split(/<table class="title[^"]*"/);
+  var sections = [], seenTitle = {};
+  for (var i = 1; i < chunks.length; i++) {
+    var m = chunks[i].match(/<strong>([\s\S]*?)<\/strong>/);
+    var title = m ? stripTags(m[1]) : "";
+    if (!title || title === "友情链接" || seenTitle[title]) continue;
+    var cards = parseCards(chunks[i]).slice(0, 18);
+    if (!cards.length) continue;
+    seenTitle[title] = 1;
+    sections.push({ id: "home_" + sections.length, title: title, cards: cards });
+  }
+  return sections;
+}
+
 async function homeFeed(cursor) {
   var html = await fetchText(base() + "/");
-  var cards = parseCards(html);
-  return {
-    sections: cards.length ? [{ id: "latest", title: "最新推荐", cards: cards.slice(0, 40) }] : [],
-    next_cursor: '', has_more: false
-  };
+  var sections = parseHomeSections(html);
+  if (sections.length < 2) {
+    var cards = parseCards(html);
+    sections = cards.length ? [{ id: "latest", title: "最新推荐", cards: cards.slice(0, 40) }] : [];
+  }
+  // 周榜/月榜进 shelf (频道不加, 搜索不动)
+  var rankShelves = [["bzremenweek", "周排行榜"], ["bzremenmonth", "月排行榜"]];
+  for (var r = 0; r < rankShelves.length; r++) {
+    try {
+      var rhtml = await fetchText(base() + "/" + rankShelves[r][0] + "/");
+      var rcards = parseCards(rhtml).slice(0, 18);
+      if (rcards.length) sections.push({ id: rankShelves[r][0], title: rankShelves[r][1], cards: rcards });
+    } catch (e) {}
+  }
+  return { sections: sections, next_cursor: '', has_more: false };
 }
 
 async function browseCatalog(q) {
@@ -216,9 +242,29 @@ async function detail(id) {
     genres: CATS[slug] ? [CATS[slug]] : [],
     description: descParas
   };
+  // 内容标签 + 当前被收藏数 (详情页正文/信息区)
+  var flat = paras.join("\n") + "\n" + stripTags(html);
+  var contentTags = [];
+  var tagM = flat.match(/内容标签[:：]\s*([^\n]+)/);
+  if (tagM) {
+    var tagStr = tagM[1].split(/搜索关键字|主角视角|一句话简介|其它[:：]|立意[:：]/)[0];
+    contentTags = tagStr.split(/[\s、,，/]+/).map(function (t) { return t.trim(); })
+      .filter(function (t) { return t && t.length <= 12; }).slice(0, 8);
+  }
+  var favM = flat.match(/当前被收藏数[:：]\s*([\d,]+)/);
+  var fav = favM ? favM[1] : "";
+  var status = statusM ? stripTags(statusM[1]) : "";
+  if (contentTags.length) card.genres = card.genres.concat(contentTags);
+  var meta = card.meta_items.slice();
+  if (status) meta.push(status);
+  if (fav) meta.push("收藏" + fav);
+  card.meta_items = meta;
+  card.remarks = meta.join(" · ");
   var tags = [];
   if (CATS[slug]) tags.push({ label: CATS[slug] });
-  if (statusM) tags.push({ label: stripTags(statusM[1]) });
+  if (status) tags.push({ label: status });
+  contentTags.forEach(function (t) { tags.push({ label: t }); });
+  if (fav) tags.push({ label: "收藏" + fav });
   return { card: card, description: descParas, total_episode_count: totalPages(html, id), tags: tags };
 }
 

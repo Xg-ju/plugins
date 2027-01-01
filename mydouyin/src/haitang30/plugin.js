@@ -8,7 +8,11 @@
 //     (latest-chapters block repeats at top/bottom; dedup + sort by chapter id = reading order)
 //   chapter body in #htmlContent split by <br>, prev/next chapter links beside it
 //   search POST /modules/article/search.php with GBK-encoded searchkey
-//     (UTF-8 keywords return an empty shell; GBK bytes are required)
+//     (UTF-8 keywords return an empty shell; GBK bytes are required);
+//     searchtype=author searches by author (merged into search results)
+//   ranks /top/{allvisit|lastupdate|postdate}/ table rows
+//     (书名/最新章节/作者/指数/更新时间/连载状态）, 完本 /wanben/ 热门完本 list;
+//   detail shows 字数：N 阅读数：N
 "use strict";
 
 var FALLBACK_BASE = "https://www.haitang30.com";
@@ -517,26 +521,85 @@ function parseCards(html) {
   return cards;
 }
 
-async function homeFeed(cursor) {
-  var html = await fetchGbk(base() + "/");
+// Rank table rows: title link, latest chapter, author, index, date, status.
+function parseTopCards(html) {
+  var cards = [], seen = {};
+  var re = /<a href="(?:https:\/\/www\.haitang30\.com)?\/book\/(\d+)\.html" title="([^"]+)"[^>]*>[\s\S]*?<\/td>\s*<td class="hidden-xs">[\s\S]*?<\/td>\s*<td class="text-muted">([^<]*)<\/td>\s*<td>(\d+)<\/td>\s*<td class="hidden-xs">([^<]*)<\/td>\s*<td class="hidden-xs">([^<]*)<\/td>/g, m;
+  while ((m = re.exec(html)) !== null) {
+    if (seen[m[1]]) continue;
+    seen[m[1]] = 1;
+    var author = stripTags(m[3]);
+    var status = stripTags(m[6]);
+    var remarks = author;
+    if (status) remarks += (remarks ? " · " : "") + status;
+    if (m[4]) remarks += (remarks ? " · " : "") + m[4] + "阅读";
+    cards.push({
+      id: m[1], title: decodeEntities(m[2]).trim(),
+      remarks: remarks,
+      meta_items: [author, status, m[4] ? m[4] + "阅读" : ""].filter(function (x) { return x; }),
+      genres: [],
+      description: ""
+    });
+  }
+  return cards;
+}
+async function topCards(name) {
+  return parseTopCards(await fetchGbk(base() + "/top/" + name + "/"));
+}
+// /wanben/ 热门完本： numbered "书名 / 作者 指数" list (parseCards anchors).
+async function wanbenCards() {
+  var html = await fetchGbk(base() + "/wanben/");
   var cards = parseCards(html);
-  return {
-    sections: cards.length ? [{ id: "recommend", title: "本站推荐", cards: cards.slice(0, 40) }] : [],
-    next_cursor: '', has_more: false
-  };
+  cards.forEach(function (c) {
+    c.meta_items.push("已完结");
+    c.remarks = (c.remarks ? c.remarks + " · " : "") + "已完结";
+  });
+  return cards;
+}
+
+async function homeFeed(cursor) {
+  var sections = [];
+  try {
+    var html = await fetchGbk(base() + "/");
+    var cards = parseCards(html);
+    if (cards.length) sections.push({ id: "recommend", title: "本站推荐", cards: cards.slice(0, 40) });
+  } catch (e) {}
+  var shelves = [
+    ["allvisit", "点击总榜"], ["lastupdate", "最近更新"], ["postdate", "最新入库"]
+  ];
+  for (var i = 0; i < shelves.length; i++) {
+    try {
+      var top = await topCards(shelves[i][0]);
+      if (top.length) sections.push({ id: shelves[i][0], title: shelves[i][1], cards: top.slice(0, 30) });
+    } catch (e) {}
+  }
+  try {
+    var wanben = await wanbenCards();
+    if (wanben.length) sections.push({ id: "wanben", title: "完本小说", cards: wanben.slice(0, 30) });
+  } catch (e) {}
+  return { sections: sections, next_cursor: '', has_more: false };
 }
 
 async function browseCatalog(q) {
   q = q || {};
   var page = Math.max(1, parseInt(q.page, 10) || 1);
   if (q.query) {
-    var body = "searchkey=" + gbkEncode(q.query) + "&searchtype=articlename";
-    var html = await fetchGbk(base() + "/modules/article/search.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: body
+    async function searchBy(type) {
+      var html = await fetchGbk(base() + "/modules/article/search.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "searchkey=" + gbkEncode(q.query) + "&searchtype=" + type
+      });
+      return parseCards(html);
+    }
+    var byTitle = await searchBy("articlename");
+    var byAuthor = [];
+    try { byAuthor = await searchBy("author"); } catch (e) {}
+    var seenIds = {}, merged = [];
+    byTitle.concat(byAuthor).forEach(function (c) {
+      if (!seenIds[c.id]) { seenIds[c.id] = 1; merged.push(c); }
     });
-    return { cards: parseCards(html), page: page, has_more: false };
+    return { cards: merged, page: page, has_more: false };
   }
   var kind = CATS[q.kind] ? q.kind : "6";
   var url = page <= 1 ? base() + "/list/" + kind + ".html" : base() + "/list/" + kind + "/" + page + ".html";
@@ -592,6 +655,14 @@ async function detail(id) {
   var tags = [];
   if (catM) tags.push({ label: catM[1] });
   if (statusM) tags.push({ label: statusM[1] });
+  var wordsM = text.match(/字数[:：]\s*([\d,]+)/);
+  var readsM = text.match(/阅读数[:：]\s*([\d,]+)/);
+  if (wordsM) card.meta_items.push(wordsM[1] + "字");
+  if (readsM) card.meta_items.push("阅读 " + readsM[1]);
+  var extra = [];
+  if (readsM) extra.push("阅读 " + readsM[1]);
+  if (wordsM) extra.push(wordsM[1] + "字");
+  if (extra.length) card.remarks += (card.remarks ? " · " : "") + extra.join(" · ");
   return { card: card, description: desc, total_episode_count: chapters.length, tags: tags };
 }
 

@@ -45,10 +45,28 @@ function absImg(u) {
   return IMG_BASE + "/" + u;
 }
 
-async function fetchText(url) {
-  var res = await fetch(url, { headers: { "User-Agent": UA, "Referer": base() + "/", "Accept-Language": "zh-CN,zh;q=0.9" } });
+async function fetchText(url, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({ "User-Agent": UA, "Referer": base() + "/", "Accept-Language": "zh-CN,zh;q=0.9" }, opts.headers || {});
+  var res;
+  try { res = await fetch(url, opts); }
+  catch (e) { res = await fetch(url, opts); }
   if (!res.ok) throw new Error("请求失败 HTTP " + res.status + " " + url);
   return await res.text();
+}
+async function fetchJsonPost(url, body) {
+  var text = await fetchText(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body
+  });
+  try { return JSON.parse(text.replace(/^\uFEFF/, "")); }
+  catch (e) { throw new Error("站点返回非 JSON: " + url); }
+}
+function fmtNum(n) {
+  n = Number(n) || 0;
+  if (n >= 10000) return (Math.round(n / 1000) / 10) + "万";
+  return String(n);
 }
 async function fetchJson(url) {
   var text = await fetchText(url);
@@ -119,6 +137,8 @@ function toCard(b) {
   if (b.mhstatus === 1 || b.mhstatus === "1") remarks.push("完结");
   else if (b.mhstatus === 0 || b.mhstatus === "0") remarks.push("连载");
   if (b.last_chapter_title) remarks.push("更新至" + b.last_chapter_title);
+  var heat = Number(b.watchtimes) || Number(b.view) || 0;
+  if (heat > 0) remarks.push("热度" + fmtNum(heat));
   if (b.vipcanread === 1 || b.vipcanread === "1") remarks.push("VIP");
   return {
     id: String(b.id),
@@ -132,12 +152,30 @@ function toCard(b) {
 
 // cate tp segments: 1-{tag}-{progress}-{order}-{page}-{is18}-1-{vip}?mt=0
 // progress: 0 连载 / 1 完结 / 2 全部 ; tag: 0 or tag name (韩漫/日漫/...)
-async function cateList(tag, progress, page) {
-  var tp = "1-" + encodeURIComponent(tag) + "-" + progress + "-1-" + page + "-0-1-2?mt=0";
+// vip: 2 全部 / 0 一般(免费) / 1 VIP
+async function cateList(tag, progress, page, vip) {
+  var tp = "1-" + encodeURIComponent(tag) + "-" + progress + "-1-" + page + "-0-1-" + (vip == null ? 2 : vip) + "?mt=0";
   var data = await fetchJson(base() + "/home/api/cate/tp/" + tp);
   var result = (data && data.result) || {};
   var list = Array.isArray(result.list) ? result.list : [];
   return { cards: list.map(toCard), has_more: !result.lastPage && list.length > 0 };
+}
+
+// 专题页 (无码专区 recommend / 香香汉化 siangsiang): getpage tp = 1-{w}-{page-1}
+async function pageList(w, page) {
+  var data = await fetchJson(base() + "/home/api/getpage/tp/1-" + w + "-" + (page - 1));
+  var result = (data && data.result) || {};
+  var list = Array.isArray(result.list) ? result.list : [];
+  return { cards: list.map(toCard), has_more: !result.lastPage && list.length > 0 };
+}
+
+// 今日连载: POST /home/Api/getDailyUpdate.html, widx 周一=0..周日=6 (11=最新)
+async function dailyUpdateCards() {
+  var widx = (new Date().getDay() + 6) % 7;
+  var data = await fetchJsonPost(base() + "/home/Api/getDailyUpdate.html",
+    "widx=" + widx + "&limit=18&page=0&lastpage=0");
+  var list = Array.isArray(data && data.result) ? data.result : [];
+  return list.map(toCard);
 }
 
 var CHANNELS = {
@@ -147,12 +185,19 @@ var CHANNELS = {
   han: { tag: "韩漫", progress: 2 },
   ri: { tag: "日漫", progress: 2 },
   guo: { tag: "国漫", progress: 2 },
-  tai: { tag: "台漫", progress: 2 }
+  tai: { tag: "台漫", progress: 2 },
+  free: { tag: "0", progress: 2, vip: 0 }
 };
+var PAGE_CHANNELS = { uncensored: "recommend", siangsiang: "siangsiang" };
 
 async function homeFeed(cursor) {
+  var sections = [];
+  try {
+    var daily = await dailyUpdateCards();
+    if (daily.length) sections.push({ id: "daily", title: "今日连载", cards: daily.slice(0, 18) });
+  } catch (e) {}
   var latest = await cateList("0", 2, 1);
-  var sections = [{ id: "latest", title: "最新更新", cards: latest.cards.slice(0, 18) }];
+  sections.push({ id: "latest", title: "最新更新", cards: latest.cards.slice(0, 18) });
   try {
     var rank = await fetchJson(base() + "/home/api/rank/type/1");
     var r = (rank && rank.result) || {};
@@ -184,8 +229,12 @@ async function browseCatalog(q) {
     var fav = ((rank && rank.result) || {}).most_favorites || [];
     return { cards: fav.map(toCard), page: 1, has_more: false };
   }
+  if (PAGE_CHANNELS[kind]) {
+    var pout = await pageList(PAGE_CHANNELS[kind], page);
+    return { cards: pout.cards, page: page, has_more: pout.has_more };
+  }
   var ch = CHANNELS[kind] || CHANNELS.latest;
-  var out = await cateList(ch.tag, ch.progress, page);
+  var out = await cateList(ch.tag, ch.progress, page, ch.vip);
   return { cards: out.cards, page: page, has_more: out.has_more };
 }
 
@@ -213,8 +262,15 @@ async function detail(id) {
     if (m) cover = absImg(m[1]);
   }
   var author = "";
-  m = html.match(/作者:\s*<a[^>]*>([\s\S]*?)<\/a>/);
+  m = html.match(/作者[:：]\s*(?:<\/i>)?\s*<a[^>]*>([\s\S]*?)<\/a>/);
   if (m) author = stripTags(m[1]);
+  var subscribe = "", views = "", rating = "";
+  m = html.match(/[訂订][閱阅][:：]\s*(?:<\/(?:i|span)>|<span>)?\s*([\d,]+)/);
+  if (m) subscribe = m[1];
+  m = html.match(/[觀观][看][數数][:：]\s*(?:<\/(?:i|span)>|<span>)?\s*([\d,]+)/);
+  if (m) views = m[1];
+  m = html.match(/class="rating"[^>]*data-avg="([\d.]+)"[^>]*data-count="(\d+)"/);
+  if (m && Number(m[1]) > 0) rating = m[1] + "（" + m[2] + "人评分）";
   var desc = "";
   m = html.match(/<p class="desc">([\s\S]*?)<\/p>/);
   if (m) desc = cleanDesc(m[1]);
@@ -226,7 +282,7 @@ async function detail(id) {
   if (html.indexOf("连载中") >= 0) status = "连载";
   else if (html.indexOf("已完结") >= 0 || html.indexOf("完结") >= 0) status = "完结";
   var latest = "";
-  m = html.match(/最新话数:\s*<span>([\s\S]*?)<\/span>/);
+  m = html.match(/最新话数[:：]\s*(?:<\/i>)?\s*(?:<span>)?([\s\S]*?)(?:<\/span>|<\/p>)/);
   if (m) latest = stripTags(m[1]);
   var tags = [];
   var tagRe = /class="tag badge[^"]*">\s*([^<]+?)\s*<\/span>/g;
@@ -237,7 +293,9 @@ async function detail(id) {
   }
   var chapters = [];
   try { chapters = await chapterList(bookId); } catch (e) {}
-  var remarks = [status, latest ? "更新至" + latest : "", author ? "作者：" + author : ""].filter(Boolean).join(" · ");
+  var remarks = [status, latest ? "更新至" + latest : "", author ? "作者：" + author : "",
+    subscribe ? "订阅" + subscribe : "", views ? "观看" + fmtNum(String(views).replace(/,/g, "")) : "",
+    rating ? "评分" + rating : ""].filter(Boolean).join(" · ");
   return {
     card: { id: bookId, title: title, poster_url: cover, remarks: remarks, genres: tags, description: desc },
     description: desc,

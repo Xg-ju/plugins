@@ -1,6 +1,6 @@
 {
   "id": "fushuw",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apiVersion": 2,
   "name": "福书网",
   "label": "福书网",
@@ -82,5 +82,6 @@
       "title": "总排行榜",
       "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

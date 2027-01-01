@@ -1,6 +1,6 @@
 {
   "id": "boylove-novel",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apiVersion": 2,
   "name": "香香腐宅小说",
   "label": "香香腐宅小说",
@@ -28,8 +28,23 @@
       "kind": "shelves"
     },
     {
-      "id": "clicks",
-      "title": "点击排行",
+      "id": "latest",
+      "title": "最新更新",
+      "kind": "grid"
+    },
+    {
+      "id": "ongoing",
+      "title": "连载中",
+      "kind": "grid"
+    },
+    {
+      "id": "finished",
+      "title": "已完结",
+      "kind": "grid"
+    },
+    {
+      "id": "totalclicks",
+      "title": "总点击",
       "kind": "grid"
     },
     {
@@ -38,9 +53,20 @@
       "kind": "grid"
     },
     {
-      "id": "searchrank",
-      "title": "搜索排行",
+      "id": "tag-tianwen",
+      "title": "甜文",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-chuanyue",
+      "title": "穿越快穿",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-yulequan",
+      "title": "娱乐圈",
       "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

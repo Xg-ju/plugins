@@ -1,6 +1,11 @@
 // 黄果短剧 (huangguoai.com) — 2027-01-01 依 HGhubX 源广场黄果源的站点接口重写为 MyDouyin 插件。
-// 站点公开 JSON API（均无需登录）: /api/videos、/api/videos/category/{slug}、/api/ranks/{kind}、
+// 站点公开 JSON API（均无需登录）: /api/home（featured/latest/cate_rec/topic_rec）、
+// /api/topics（13 专题）+ /api/topics/{slug}?page=&size=（videos{items,pagination}）、
+// /api/videos、/api/videos/category/{slug}、/api/ranks/{kind}、
 // /api/videos/tag/{name}、/api/search、/api/videos/{id}、POST /api/videos/{id}/episodes/{ep}/playback。
+// 列表项带 like_count/collect_count/comment_count+hot（≈播放量），详情带
+// counts{like,collect,comment,hot}，榜单带 metrics{play,...}+metric_label/value；
+// /api/home 与专题视频项无社交计数（只有 hot/badge/desc，封面为相对路径）。
 // 主站 + 官方线路镜像逐个回退（403/网络错误/Cloudflare 拦截页都回退，带浏览器请求头）。
 const MIRRORS = [
   'https://huangguoai.com',
@@ -79,6 +84,9 @@ function cleanCover(u) {
   }
   if (/cover-placeholder|placeholder|no[-_]?cover/i.test(u)) return '';
   if (u.indexOf('//') === 0) return 'https:' + u;
+  // /api/home 的封面是 /upload_01/... 相对路径：主站直取 404，须改写到图片 CDN
+  // pic.efzstic.cn（无 auth_key 也可取，仍是 AES 密文，靠 poster_transform 解密）。
+  if (u.indexOf('/upload') === 0) return 'https://pic.efzstic.cn' + u;
   if (u.charAt(0) === '/') return MIRRORS[0] + u;
   return u.replace(/^http:\/\//i, 'https://');
 }
@@ -89,6 +97,26 @@ function fmtCount(n) {
   const v = Math.round(n / 1000) / 10;
   return (v % 1 === 0 ? String(Math.floor(v)) : String(v)) + '万';
 }
+// 社交计数：列表/搜索项是 like_count/collect_count/comment_count，详情是
+// counts{like,collect,comment,hot}，hot≈播放量写作「浏览」；榜单 metrics.like/collect
+// 是约 1/10 的缩放值不可当真计数，只取 metrics.play 作浏览、metric_label/value 作指数。
+// /api/home 与专题视频项无社交计数则自然省略（只剩集数/原创/浏览）。
+function socialParts(v) {
+  const c = (v && v.counts && typeof v.counts === 'object') ? v.counts : {};
+  const m = (v && v.metrics && typeof v.metrics === 'object') ? v.metrics : {};
+  const pairs = [
+    ['点赞', Math.max(Number(v.like_count) || 0, Number(c.like) || 0)],
+    ['收藏', Math.max(Number(v.collect_count) || 0, Number(c.collect) || 0)],
+    ['评论', Math.max(Number(v.comment_count) || 0, Number(c.comment) || 0)],
+    ['浏览', Math.max(Number(v.hot) || 0, Number(c.hot) || 0, Number(m.play) || 0)],
+  ];
+  const out = [];
+  for (const [label, n] of pairs) {
+    const s = fmtCount(n);
+    if (s) out.push(label + s);
+  }
+  return out;
+}
 function mapCard(v) {
   if (!v || typeof v !== 'object') return null;
   const id = Math.floor(Number(v.id || v.video_id) || 0);
@@ -97,10 +125,17 @@ function mapCard(v) {
   const eps = Math.max(0, Math.floor(Number(v.episode_count || v.total_episodes) || 0));
   const tags = Array.isArray(v.tags) ? v.tags.map(t => String((t && t.name) || t || '').trim()).filter(Boolean) : [];
   const remarks = [];
-  if (eps > 0) remarks.push((v.is_finished ? '全' : '更新至') + eps + '集');
-  if (v.is_original) remarks.push('黄果原创');
-  const hot = fmtCount(v.hot || v.metric_value);
-  if (hot) remarks.push(hot + '热度');
+  // 专题视频项无 is_finished：total_episodes>0 且等于 episode_count 即已完结（列表项实测完全对应）
+  const finished = !!v.is_finished
+    || (Number(v.total_episodes) > 0 && Number(v.total_episodes) === Number(v.episode_count));
+  if (eps > 0) remarks.push((finished ? '全' : '更新至') + eps + '集');
+  const badge = String(v.badge || '').trim();
+  if (v.is_original || badge.indexOf('原创') >= 0) remarks.push('黄果原创');
+  else if (badge && badge.length <= 8) remarks.push(badge);
+  for (const s of socialParts(v)) remarks.push(s);
+  if (v.metric_label && Number(v.metric_value) > 0) {
+    remarks.push(String(v.metric_label).trim() + Math.floor(Number(v.metric_value)));
+  }
   const year = parseInt(String(v.created_at || '').slice(0, 4), 10);
   return {
     id: String(id),
@@ -131,19 +166,41 @@ function hasMore(data, page, count) {
   return count >= 20;
 }
 
+// 专题 shelf：13 个专题里挑精品两架（精品高分 + 原创爆款），展开为视频卡片架；
+// 专题本身不成卡（卡片点击进的是视频详情）。channels 不增不换。
+const TOPIC_SHELVES = ['hot-aiduanju', 'huangguoduanjuyuanchuang'];
+async function topicShelf(slug) {
+  try {
+    const data = await getJson('/api/topics/' + encodeURIComponent(slug) + '?page=1&size=24');
+    const cards = mapList(data && data.videos && data.videos.items).slice(0, 24);
+    if (!cards.length) return null;
+    const title = String((data.topic && data.topic.title) || '').trim() || '专题精选';
+    return { id: 'topic-' + slug, title, cards };
+  } catch (e) {
+    return null; // 专题架失败不拖垮首页
+  }
+}
+
 export async function homeFeed(cursor) {
-  const [hot, latest, original] = await Promise.all([
-    getJson('/api/videos?page=1&size=24&sort=hot'),
-    getJson('/api/videos?page=1&size=24&sort=new'),
-    getJson('/api/videos?is_original=1&page=1&size=24&sort=new'),
+  // 对齐站点首页分区：/api/home 的 featured/latest/cate_rec。
+  // banners 标题为空不成卡；cate_rec「短剧」与 featured 同批同序不重复成架，
+  // 只保留 cate_rec「漫剧」；topic_rec 只作专题挑选依据，展开 TOPIC_SHELVES 两架。
+  const [data, topicShelves] = await Promise.all([
+    getJson('/api/home'),
+    Promise.all(TOPIC_SHELVES.map(topicShelf)),
   ]);
   const sections = [];
-  const hotCards = mapList(hot && hot.items);
-  const newCards = mapList(latest && latest.items);
-  const origCards = mapList(original && original.items);
-  if (hotCards.length) sections.push({ id: 'hot', title: '全站热播', cards: hotCards });
-  if (newCards.length) sections.push({ id: 'latest', title: '最新更新', cards: newCards });
-  if (origCards.length) sections.push({ id: 'original', title: '黄果原创', cards: origCards });
+  const featuredCards = mapList(data && data.featured);
+  if (featuredCards.length) sections.push({ id: 'featured', title: '热门精选', cards: featuredCards.slice(0, 24) });
+  const latestCards = mapList(data && data.latest);
+  if (latestCards.length) sections.push({ id: 'latest', title: '最新更新', cards: latestCards.slice(0, 24) });
+  for (const c of (Array.isArray(data && data.cate_rec) ? data.cate_rec : [])) {
+    const name = String((c && c.cate_name) || '').trim();
+    if (!name || name === '短剧') continue;
+    const cards = mapList(c && c.videos).slice(0, 24);
+    if (cards.length) sections.push({ id: 'cate-' + name, title: name + '精选', cards });
+  }
+  for (const s of topicShelves) if (s) sections.push(s);
   if (!sections.length) throw new Error('黄果短剧首页暂无内容');
   return { sections, next_cursor: '', has_more: false };
 }
@@ -202,9 +259,10 @@ export async function detail(id) {
   const data = await fetchDetail(id);
   const card = mapCard(data);
   const eps = detailEpisodes(data);
+  const social = socialParts(data).join(' · ');
   return {
     card,
-    description: card.description,
+    description: [social, card.description].filter(Boolean).join('\n\n'),
     total_episode_count: Math.max(eps.length, Math.floor(Number(data.episode_count || data.total_episodes) || 0)),
     tags: card.genres.map(g => ({ label: g })),
   };

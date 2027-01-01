@@ -5,11 +5,19 @@
 //   directory /yuwan/{id}/ chapter links /yuwan/{id}/{chapterId}.html;
 //   chapter body in #rtext <p> paragraphs, 上一章/下一章 links;
 //   search POST /search/ with searchkey. No covers on this site.
+//   ranks /top.html （总榜） + /rank/dayvisit/ （今日热读）, 50 rows each;
+//   tags /tag/{name}/ paged /tag/{name}/{page}.html (catalog cards);
+//   booklists /booklists/ -> /booklists/{id}.html (books + 作者 + 标签）;
+//   detail shows 阅读 N 次 / 收藏 N 次 / {score} {n} 人评分.
 "use strict";
 
 var FALLBACK_BASE = "https://www.yuwanbook.org";
 var UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 var CATS = { "1": "BL耽美", "2": "BG言情", "3": "GL百合" };
+var TAG_CHANNELS = {
+  "tag-tianwen": "甜文", "tag-shuangwen": "爽文",
+  "tag-chuanyue": "穿越", "tag-chongsheng": "重生"
+};
 
 function base() {
   try {
@@ -155,12 +163,74 @@ function parseTableCards(html) {
   return cards;
 }
 
+// Rank rows: "{分类} · {作者} <h2><a href=/yuwan/{id}.html>{书名}</a></h2>
+//   最新：{章} {字数} {日期} 更新 <strong>{n}</strong><span>{总阅读|今日阅读}</span>"
+function parseRankCards(html) {
+  var cards = [], seen = {};
+  var re = /<a href="\/list\/\d+_1\/">(BL耽美|BG言情|GL百合)<\/a>\s*<span>·<\/span><span>([^<]+)<\/span>[\s\S]*?<a href="\/yuwan\/(\d+)\.html">([^<]+)<\/a>[\s\S]*?<strong>([^<]+)<\/strong><span>([^<]+)<\/span>/g, m;
+  while ((m = re.exec(html)) !== null) {
+    if (seen[m[3]]) continue;
+    seen[m[3]] = 1;
+    var author = stripTags(m[2]);
+    var heat = stripTags(m[5]) + stripTags(m[6]);
+    cards.push({
+      id: m[3], title: stripTags(m[4]),
+      remarks: author + (heat ? " · " + heat : ""),
+      meta_items: [author, heat].filter(function (x) { return x; }),
+      genres: [m[1]],
+      description: ""
+    });
+  }
+  return cards;
+}
+async function rankCards(kind) {
+  var path = kind === "dayvisit" ? "/rank/dayvisit/" : "/top.html";
+  return parseRankCards(await fetchText(base() + path));
+}
+
+// 精选书单 shelf: first (newest) booklist's books.
+async function booklistShelf() {
+  var listHtml = await fetchText(base() + "/booklists/");
+  var idM = listHtml.match(/href="\/booklists\/(\d+)\.html"/);
+  if (!idM) return null;
+  var html = await fetchText(base() + "/booklists/" + idM[1] + ".html");
+  var titleM = html.match(/<title>([^<|]+)\|/);
+  var cards = [], seen = {};
+  var re = /<a href="\/yuwan\/(\d+)\.html"[^>]*>([^<]+)<\/a>[\s\S]{0,300}?作者\s*(?:<a[^>]*>)?([^<]+)/g, m;
+  while ((m = re.exec(html)) !== null) {
+    if (seen[m[1]]) continue;
+    seen[m[1]] = 1;
+    var author = stripTags(m[3]);
+    cards.push({
+      id: m[1], title: stripTags(m[2]),
+      remarks: author,
+      meta_items: author ? [author] : [],
+      genres: [],
+      description: ""
+    });
+  }
+  if (!cards.length) return null;
+  return {
+    id: "booklist",
+    title: "精选书单" + (titleM ? " · " + decodeEntities(titleM[1]).trim().slice(0, 24) : ""),
+    cards: cards.slice(0, 30)
+  };
+}
+
 async function homeFeed(cursor) {
   var sections = [];
   try {
     var html = await fetchText(base() + "/");
     var cards = parseCards(html, false);
     if (cards.length) sections.push({ id: "recommend", title: "读者推荐", cards: cards.slice(0, 30) });
+  } catch (e) {}
+  try {
+    var day = await rankCards("dayvisit");
+    if (day.length) sections.push({ id: "dayvisit", title: "今日热读", cards: day.slice(0, 15) });
+  } catch (e) {}
+  try {
+    var shelf = await booklistShelf();
+    if (shelf) sections.push(shelf);
   } catch (e) {}
   try {
     var bl = await browseCatalog({ kind: "1", page: 1 });
@@ -190,6 +260,20 @@ async function browseCatalog(q) {
     var cards = parseTableCards(html);
     if (!cards.length) cards = parseCards(html, true);
     return { cards: cards, page: page, has_more: false };
+  }
+  if (q.kind === "top" || q.kind === "dayvisit") {
+    return { cards: await rankCards(q.kind), page: page, has_more: false };
+  }
+  if (TAG_CHANNELS[q.kind]) {
+    var tag = TAG_CHANNELS[q.kind];
+    var tagPath = page <= 1
+      ? "/tag/" + encodeURIComponent(tag) + "/"
+      : "/tag/" + encodeURIComponent(tag) + "/" + page + ".html";
+    var tagHtml = await fetchText(base() + tagPath);
+    var tagCards = parseCards(tagHtml, true);
+    tagCards.forEach(function (c) { if (c.genres.indexOf(tag) < 0) c.genres.push(tag); });
+    var tagMore = tagHtml.indexOf("/tag/" + encodeURIComponent(tag) + "/" + (page + 1) + ".html") >= 0;
+    return { cards: tagCards, page: page, has_more: tagMore };
   }
   var kind = CATS[q.kind] ? q.kind : "1";
   var html2 = await fetchText(base() + "/list/" + kind + "_" + page + "/");
@@ -247,6 +331,20 @@ async function detail(id) {
   };
   if (genre) tags.unshift({ label: genre });
   if (status) tags.push({ label: status });
+  var plain = stripTags(html.replace(/<script[\s\S]*?<\/script>/gi, " "));
+  var readM = plain.match(/阅读\s*([\d,]+)\s*次/);
+  var favM = plain.match(/收藏\s*([\d,]+)\s*次/);
+  var rateM = plain.match(/([\d.]+)\s+(\d+)\s*人评分/);
+  if (readM) card.meta_items.push("阅读 " + readM[1]);
+  if (favM) card.meta_items.push("收藏 " + favM[1]);
+  if (rateM && parseFloat(rateM[1]) > 0) {
+    card.meta_items.push("评分 " + rateM[1] + "（" + rateM[2] + "人）");
+    tags.push({ label: "评分 " + rateM[1] });
+  }
+  var extra = [];
+  if (readM) extra.push("阅读 " + readM[1]);
+  if (favM) extra.push("收藏 " + favM[1]);
+  if (extra.length) card.remarks += (card.remarks ? " · " : "") + extra.join(" · ");
   return { card: card, description: desc, total_episode_count: total, tags: tags };
 }
 

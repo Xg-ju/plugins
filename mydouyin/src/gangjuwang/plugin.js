@@ -62,8 +62,35 @@ export async function homeFeed(cursor) {
   return { sections, next_cursor: '', has_more: false };
 }
 
+// 排行页 /label/rank.html 是无海报文本榜, 按分类分组: <h3>分类</h3> ... <li class="list">
+function parseRankCards(html) {
+  const cards = []; const seen = {};
+  const parts = html.split(/<h3 class="m-0">[\s\S]*?<\/i>([^<]+)<\/h3>/);
+  for (let i = 1; i + 1 < parts.length; i += 2) {
+    const cat = stripTags(parts[i]);
+    const re = /<li class="list p-0"><a class="pull-left" href="\/content\/(\d+)\.html" title="([^"]*)"><em class="num[^"]*">(\d+)<\/em>[\s\S]*?<span class="hits[^"]*">(\d+)<\/span>/g;
+    let m;
+    while ((m = re.exec(parts[i + 1])) !== null) {
+      if (seen[m[1]]) continue;
+      seen[m[1]] = 1;
+      cards.push({
+        id: m[1], title: decodeEntities(m[2]).trim(), poster_url: '',
+        remarks: cat + '第' + m[3] + '名 · 热度' + m[4],
+        score: '', year: 0, genres: cat ? [cat] : [], actors: [],
+        description: '', playable: true,
+      });
+    }
+  }
+  return cards;
+}
+
 export async function browseCatalog(q) {
   const page = Math.max(1, (q && q.page) || 1);
+  if (q && !q.query && q.kind === 'rank') {
+    if (page > 1) return { cards: [], page, has_more: false };
+    const cards = parseRankCards(await getText('/label/rank.html'));
+    return { cards, page, has_more: false };
+  }
   let path;
   if (q && q.query) {
     // /search/-<词>---------<页>---.html （实测分页段位）
@@ -94,7 +121,7 @@ function parseDetail(html, id) {
   const status = (text.match(/状态[:：]\s*([^\s]{1,20})/) || [])[1] || '';
   return {
     id: String(id), title, poster_url: poster, remarks: status,
-    score: '', year, genres: typeName ? [typeName] : [],
+    score: '', year, genres: typeName ? [typeName.split(/\s+/)[0]] : [],
     actors: actorsRaw.split(/\s+/).filter(Boolean).slice(0, 12),
     description: desc, playable: true,
   };
@@ -121,7 +148,9 @@ export async function detail(id) {
   const card = parseDetail(html, id);
   const lines = parsePlaylists(html);
   const total = lines.length ? Math.max.apply(null, lines.map(l => l.eps.length)) : 0;
-  return { card, description: card.description, total_episode_count: total, tags: card.genres.map(g => ({ label: g })) };
+  // 演员名与类型同为 {label} 标签, 宿主点标签即按 label 搜索
+  const tags = card.genres.concat(card.actors).filter((v, i, a) => a.indexOf(v) === i).slice(0, 16).map(g => ({ label: g }));
+  return { card, description: card.description, total_episode_count: total, tags };
 }
 
 export async function episodes(id, offset, limit) {

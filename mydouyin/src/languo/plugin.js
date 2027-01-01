@@ -1,6 +1,9 @@
 // 蓝果短剧 (languodrama.com) — 2027-01-01 依 HGhubX 源广场蓝果源的站点接口重写为 MyDouyin 插件。
-// 站点公开 JSON API: /api/videos、/api/videos?is_original=1、/api/videos/tag/{slug}、
+// 站点公开 JSON API: /api/home（banners + sections: 男同短剧精选/最近更新/男同GV精选）、
+// /api/videos、/api/videos?is_original=1、/api/videos/tag/{slug}、
 // /api/search?q=&type=video|gv、/api/videos/{id}、/api/videos/{id}/play?ep=N（均无需登录）。
+// 列表项带 like_count/collect_count/comment_count，详情带 counts{like,collect,comment,hot}；
+// /api/home 分区项无社交计数（只有 hot/badge/desc，封面为相对路径）。
 // 男同GV 全部列表走 SSR /gv/{page}/。主站 + 官方线路镜像逐个回退（403/网络错误都回退）。
 const MIRRORS = [
   'https://languodrama.com',
@@ -80,6 +83,9 @@ function cleanCover(u) {
   }
   if (/cover-placeholder/i.test(u)) return '';
   if (u.indexOf('//') === 0) return 'https:' + u;
+  // /api/home 的封面是 /upload_01/... 相对路径：主站直取 404，须改写到图片 CDN
+  // pic.efzstic.cn（无 auth_key 也可取，仍是 AES 密文，靠 poster_transform 解密）。
+  if (u.indexOf('/upload') === 0) return 'https://pic.efzstic.cn' + u;
   if (u.charAt(0) === '/') return MIRRORS[0] + u;
   return u;
 }
@@ -90,18 +96,48 @@ function fmtCount(n) {
   const v = Math.round(n / 1000) / 10;
   return (v % 1 === 0 ? String(Math.floor(v)) : String(v)) + '万';
 }
+// 社交计数：列表/搜索项是 like_count/collect_count/comment_count，
+// 详情是 counts{like,collect,comment,hot}；/api/home 分区项两者都没有则自然省略。
+function socialParts(v) {
+  const c = (v && v.counts && typeof v.counts === 'object') ? v.counts : {};
+  const pairs = [
+    ['点赞', Math.max(Number(v.like_count) || 0, Number(c.like) || 0)],
+    ['收藏', Math.max(Number(v.collect_count) || 0, Number(v.total_collect) || 0, Number(c.collect) || 0)],
+    ['评论', Math.max(Number(v.comment_count) || 0, Number(c.comment) || 0)],
+  ];
+  const out = [];
+  for (const [label, n] of pairs) {
+    const s = fmtCount(n);
+    if (s) out.push(label + s);
+  }
+  return out;
+}
+function pickCover(v) {
+  // 优先 JPEG（列表 cover 的 #fb= 回退图、/api/home 的 cover_full），免宿主再解 WebP；
+  // 只有 WebP 时才用 WebP。GV 的 cover 本身多为横版 JPEG。
+  const cleaned = [v.cover, v.cover_full, v.wide_cover].map(cleanCover).filter(Boolean);
+  for (const u of cleaned) if (!/\.webp(\?|$)/i.test(u)) return u;
+  return cleaned[0] || '';
+}
 function mapCard(v) {
   if (!v || typeof v !== 'object') return null;
   const id = Math.floor(Number(v.id) || 0);
   if (!id) return null;
   const isGv = Number(v.content_type) === 2;
-  const cover = cleanCover(isGv ? (v.wide_cover || v.cover || v.cover_full) : (v.cover || v.cover_full || v.wide_cover));
-  const eps = Math.max(1, Math.floor(Number(v.episode_count) || 1));
-  const tags = Array.isArray(v.tags) ? v.tags.map(t => String(t || '').trim()).filter(Boolean) : [];
+  const cover = pickCover(v);
+  const eps = Math.max(0, Math.floor(Number(v.episode_count) || 0));
+  const tags = Array.isArray(v.tags) ? v.tags.map(t => String((t && t.name) || t || '').trim()).filter(Boolean) : [];
   const remarks = [];
-  if (!isGv) remarks.push((v.is_finished ? '全' : '更新至') + eps + '集');
-  if (v.is_original) remarks.push('蓝果原创');
-  const hot = fmtCount(v.hot);
+  const finished = !!v.is_finished
+    || (Number(v.total_episodes) > 0 && Number(v.total_episodes) === Number(v.episode_count));
+  if (!isGv && eps > 0) remarks.push((finished ? '全' : '更新至') + eps + '集');
+  if (isGv) remarks.push('男同GV');
+  const badge = String(v.badge || '').trim();
+  if (v.is_original || badge.indexOf('原创') >= 0) remarks.push('蓝果原创');
+  else if (badge && badge.length <= 8) remarks.push(badge);
+  for (const s of socialParts(v)) remarks.push(s);
+  const counts = (v.counts && typeof v.counts === 'object') ? v.counts : {};
+  const hot = fmtCount(Math.max(Number(v.hot) || 0, Number(counts.hot) || 0));
   if (hot) remarks.push(hot + '热度');
   const year = parseInt(String(v.created_at || '').slice(0, 4), 10);
   return {
@@ -114,7 +150,7 @@ function mapCard(v) {
     year: year >= 1900 && year <= 2100 ? year : 0,
     genres: tags,
     actors: Array.isArray(v.actors) ? v.actors.map(a => String((a && a.name) || a || '').trim()).filter(Boolean).slice(0, 8) : [],
-    description: String(v.description || '').trim(),
+    description: String(v.description || v.desc || '').trim(),
     playable: true,
   };
 }
@@ -133,18 +169,26 @@ function hasMore(data, page, count) {
 }
 
 export async function homeFeed(cursor) {
-  const [hot, original, latest] = await Promise.all([
-    getJson('/api/videos?page=1&size=24&sort=hot'),
-    getJson('/api/videos?is_original=1&page=1&size=24&sort=new'),
-    getJson('/api/videos?page=1&size=24&sort=new'),
-  ]);
+  // 对齐站点首页分区：/api/home 一次拿全（banners 横幅精选 + sections 三分区）。
+  // featured(8) 是「男同短剧精选」的子集、latest(16) 与「最近更新」+「男同GV精选」
+  // 大面积重叠，故不单独成架，避免同屏重复。
+  const data = await getJson('/api/home');
   const sections = [];
-  const hotCards = mapList(hot && hot.items);
-  const origCards = mapList(original && original.items);
-  const newCards = mapList(latest && latest.items);
-  if (hotCards.length) sections.push({ id: 'hot', title: '全站热播', cards: hotCards });
-  if (origCards.length) sections.push({ id: 'original', title: '蓝果原创', cards: origCards });
-  if (newCards.length) sections.push({ id: 'latest', title: '最新更新', cards: newCards });
+  const bannerCards = mapList((Array.isArray(data && data.banners) ? data.banners : []).map(b => ({
+    id: b && b.video_id,
+    title: b && b.title,
+    cover: b && b.image,
+    score: b && b.score,
+    desc: b && b.desc,
+    badge: '精选推荐',
+  })));
+  if (bannerCards.length) sections.push({ id: 'banners', title: '精选推荐', cards: bannerCards.slice(0, 12) });
+  for (const s of (Array.isArray(data && data.sections) ? data.sections : [])) {
+    const cards = mapList(s && s.items).slice(0, 24);
+    if (!cards.length) continue;
+    const title = String((s && s.title) || '').replace(/\s+/g, ' ').trim() || '精选';
+    sections.push({ id: String((s && s.code) || title), title, cards });
+  }
   if (!sections.length) throw new Error('蓝果短剧首页暂无内容');
   return { sections, next_cursor: '', has_more: false };
 }
@@ -239,9 +283,10 @@ export async function detail(id) {
   const data = await fetchDetail(id);
   const card = mapCard(data);
   const eps = detailEpisodes(data);
+  const social = socialParts(data).join(' · ');
   return {
     card,
-    description: card.description,
+    description: [social, card.description].filter(Boolean).join('\n\n'),
     total_episode_count: Math.max(eps.length, Math.floor(Number(data.episode_count) || 0)),
     tags: card.genres.map(g => ({ label: g })),
   };

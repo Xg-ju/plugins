@@ -107,6 +107,9 @@ function cardFromApi(it) {
   };
   var img = absImg(it.image || it.cover || "");
   if (img) card.poster_url = img;
+  var status = String(it.mhstatus) === "1" ? "已完结" : String(it.mhstatus) === "0" ? "连载中" : "";
+  if (status) card.meta_items.push(status);
+  if (it.ticai && it.ticai !== "其他") card.genres = [decodeEntities(it.ticai).trim()];
   if (it.last_chapter_title) card.remarks = (card.remarks ? card.remarks + " · " : "") + "更新至 " + decodeEntities(it.last_chapter_title).trim();
   return card;
 }
@@ -151,12 +154,39 @@ async function rankCards(key) {
   return cards;
 }
 
+var CATE_CHANNELS = {
+  latest: { tag: "0", done: 2, order: 1 },
+  ongoing: { tag: "0", done: 0, order: 1 },
+  finished: { tag: "0", done: 1, order: 1 },
+  totalclicks: { tag: "0", done: 2, order: 2 },
+  "tag-tianwen": { tag: "甜文", done: 2, order: 1 },
+  "tag-chuanyue": { tag: "穿越｜快穿", done: 2, order: 1 },
+  "tag-yulequan": { tag: "娱乐圈", done: 2, order: 1 }
+};
+async function cateCards(kind, page) {
+  var c = CATE_CHANNELS[kind];
+  var tp = "1-" + encodeURIComponent(c.tag) + "-" + c.done + "-" + c.order + "-" + page + "-0-2-0";
+  var data = await fetchJson(base() + "/home/api/cate/tp/" + tp);
+  var res = (data && data.result) || {};
+  var list = res.list || [];
+  var cards = [];
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].type) !== "2") continue;
+    var card = cardFromApi(list[i]); if (card) cards.push(card);
+  }
+  return { cards: cards, has_more: res.lastPage === false && cards.length > 0 };
+}
+
 async function homeFeed(cursor) {
   var sections = [];
   try {
     var html = await fetchText(base() + "/home/index/novel.html");
     var cards = parseHomeCards(html);
     if (cards.length) sections.push({ id: "latest", title: "每日最新", cards: cards.slice(0, 30) });
+  } catch (e) {}
+  try {
+    var latest = await cateCards("latest", 1);
+    if (latest.cards.length) sections.push({ id: "latest-updates", title: "最新更新", cards: latest.cards.slice(0, 30) });
   } catch (e) {}
   try {
     var fav = await rankCards("most_favorites");
@@ -180,6 +210,10 @@ async function browseCatalog(q) {
     return { cards: cards, page: page, has_more: !!(data.result && data.result.lastPage === false && cards.length) };
   }
   var kind = q.kind || "home";
+  if (CATE_CHANNELS[kind]) {
+    var cate = await cateCards(kind, page);
+    return { cards: cate.cards, page: page, has_more: cate.has_more };
+  }
   if (kind === "clicks" || kind === "favorites" || kind === "searchrank") {
     var key = kind === "clicks" ? "most_clicks" : kind === "favorites" ? "most_favorites" : "most_search";
     var all = await rankCards(key);
@@ -225,6 +259,24 @@ async function detail(id) {
   if (imgM) card.poster_url = imgM[1];
   var tags = [];
   if (statusM) tags.push({ label: statusM[1] });
+  // 类別 tag list sits between "类別" and "+ 新建标签"
+  var catM = text.match(/类[別别]\s+([\s\S]*?)\+\s*新建标签/);
+  if (catM) {
+    var seenTag = {};
+    catM[1].split(/\s+/).forEach(function (t) {
+      t = t.trim();
+      if (t && t.length <= 12 && !seenTag[t]) { seenTag[t] = 1; tags.push({ label: t }); }
+    });
+    card.genres = tags.slice(statusM ? 1 : 0).map(function (t) { return t.label; }).slice(0, 10);
+  }
+  var subM = text.match(/订阅[:：]\s*([\d,]+)/);
+  if (subM) card.meta_items.push("订阅 " + subM[1]);
+  var rateM = text.match(/([\d.]+)\s*\(\s*(\d+)\s*\)\s*评分/);
+  if (rateM && parseFloat(rateM[1]) > 0) {
+    card.meta_items.push("评分 " + rateM[1] + "（" + rateM[2] + "人）");
+    tags.push({ label: "评分 " + rateM[1] });
+  }
+  if (subM) card.remarks = (card.remarks ? card.remarks + " · " : "") + "订阅 " + subM[1];
   return { card: card, description: desc, total_episode_count: total, tags: tags };
 }
 

@@ -20,9 +20,24 @@
       "title": "最近更新"
     },
     {
-      "id": "quality",
+      "id": "rank_top",
       "kind": "grid",
-      "title": "精品"
+      "title": "人气榜"
+    },
+    {
+      "id": "rank_day",
+      "kind": "grid",
+      "title": "今日榜"
+    },
+    {
+      "id": "finished",
+      "kind": "grid",
+      "title": "已完结"
+    },
+    {
+      "id": "wuma",
+      "kind": "grid",
+      "title": "无码"
     },
     {
       "id": "tiaoman",
@@ -68,5 +83,6 @@
     "baseUrl": "https://comic.tibiu.net",
     "imageReferer": "https://comic.tibiu.net/"
   },
-  "version": "1.0.2"
+  "version": "1.0.3",
+  "iconPng": "icon.png"
 }

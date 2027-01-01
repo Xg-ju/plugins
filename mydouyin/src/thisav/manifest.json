@@ -1,6 +1,6 @@
 {
   "id": "thisav",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 2,
   "name": "ThisAV",
   "label": "ThisAV",
@@ -57,5 +57,6 @@
       "title": "本周热门",
       "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

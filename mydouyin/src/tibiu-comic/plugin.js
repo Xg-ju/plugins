@@ -40,7 +40,10 @@ function absUrl(u) {
 }
 
 async function fetchText(url) {
-  var res = await fetch(url, { headers: { "User-Agent": UA, "Referer": base() + "/", "Accept-Language": "zh-CN,zh;q=0.9" } });
+  var opts = { headers: { "User-Agent": UA, "Referer": base() + "/", "Accept-Language": "zh-CN,zh;q=0.9" } };
+  var res;
+  try { res = await fetch(url, opts); }
+  catch (e) { res = await fetch(url, opts); }
   if (!res.ok) throw new Error("请求失败 HTTP " + res.status + " " + url);
   return await res.text();
 }
@@ -106,18 +109,29 @@ function resolveChapterArgs(a, b) {
   return { bookId: bookId, chapterId: chapterId };
 }
 
-// Comic object from homepagedata / homepagefeatured / category_api / search / update_api
+function fmtNum(n) {
+  n = Number(n) || 0;
+  if (n >= 10000) return (Math.round(n / 1000) / 10) + "万";
+  return String(n);
+}
+
+// Comic object from homepagedata / homepagefeatured / category_api / search / update_api / rankdata
 function toCard(c) {
   var tags = [];
   if (Array.isArray(c.tags)) {
     tags = c.tags.map(function (t) { return typeof t === "string" ? t : (t && t.name) || ""; }).filter(Boolean);
   }
   var remarks = [];
-  var ser = cleanText(c.serialize || "");
+  var ser = cleanText(c.serialize_text || c.serialize || "");
   if (ser) remarks.push(ser);
   else if (c.latest_chapter_name) remarks.push("更新至" + c.latest_chapter_name);
-  if (c.chapter_nums) remarks.push("共" + c.chapter_nums + "话");
-  if (c.author) remarks.push(cleanText(c.author));
+  var nums = c.chapter_nums || c.nums;
+  if (nums) remarks.push("共" + nums + "话");
+  if (c.metric_text) remarks.push(cleanText(c.metric_text));
+  else {
+    if (c.author) remarks.push(cleanText(c.author));
+    if (Number(c.score) > 0) remarks.push("评分" + c.score);
+  }
   if (Number(c.cion || 0) > 0) remarks.push(c.cion + "金币");
   return {
     id: String(c.id),
@@ -137,7 +151,8 @@ async function categoryList(param, page) {
 }
 
 var CHANNELS = {
-  quality: "quality=39",
+  finished: "finish=2",
+  wuma: "tags=1961",
   tiaoman: "theme=37",
   huiben: "theme=35",
   japan: "city=45",
@@ -145,6 +160,8 @@ var CHANNELS = {
   neidi: "city=42",
   bl: "Audience=5777"
 };
+// rankdata/lists?type=... (top 人气榜 / day 今日榜), 10 per page, max_items=500
+var RANK_CHANNELS = { rank_top: "top", rank_day: "day" };
 
 async function homeFeed(cursor) {
   var sections = [];
@@ -179,6 +196,12 @@ async function browseCatalog(q) {
     var totalPages = parseInt(upd.total_pages, 10) || page;
     return { cards: ulist.map(toCard), page: page, has_more: page < totalPages && ulist.length > 0 };
   }
+  if (RANK_CHANNELS[kind]) {
+    var rank = await fetchJson(base() + "/index.php/api/rankdata/lists?type=" + RANK_CHANNELS[kind] + "&max_items=500&page=" + page);
+    var rlist = Array.isArray(rank.data) ? rank.data : [];
+    var rtotal = parseInt(rank.total_pages, 10) || page;
+    return { cards: rlist.map(toCard), page: page, has_more: page < rtotal && rlist.length > 0 };
+  }
   var param = CHANNELS[kind] || CHANNELS.tiaoman;
   var out = await categoryList(param, page);
   return { cards: out.cards, page: page, has_more: out.has_more };
@@ -204,6 +227,11 @@ async function detail(id) {
   if (d.serialize) remarks.push(cleanText(d.serialize));
   if (d.latest_chapter && d.latest_chapter.name) remarks.push("更新至" + d.latest_chapter.name);
   if (d.author) remarks.push("作者：" + cleanText(d.author));
+  if (Number(d.hits) > 0) remarks.push("人气" + fmtNum(d.hits));
+  if (Number(d.score) > 0) remarks.push("评分" + d.score);
+  // 收藏数在 shits (fav 恒为 0, 与收藏榜 metric 一致)
+  var favCount = Number(d.shits) || Number(d.fav) || 0;
+  if (favCount > 0) remarks.push("收藏" + fmtNum(favCount));
   var total = parseInt(d.nums, 10) || 0;
   if (!total) {
     try { total = (await chapterList(bookId)).length; } catch (e) {}

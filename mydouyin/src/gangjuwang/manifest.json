@@ -1,6 +1,6 @@
 {
   "id": "gangjuwang",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 2,
   "name": "GangJuWang",
   "label": "港剧网",
@@ -84,6 +84,12 @@
       "id": "anime",
       "title": "动漫",
       "kind": "grid"
+    },
+    {
+      "id": "rank",
+      "title": "排行",
+      "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

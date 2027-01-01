@@ -101,15 +101,39 @@ async function fetchList(path) {
   const top = parseProto(await getBytes(path));
   return dedupe((top[1] || []).map(listCard));
 }
-async function fetchLatest() {
+async function fetchLatestRaw() {
   const top = parseProto(await getBytes('/bangumi/latest'));
-  return dedupe((top[1] || []).map(latestCard));
+  return (top[1] || []).map(b => ({ card: latestCard(b), air: num((parseProto(b)[4] || [])[0]) }));
+}
+async function fetchLatest() {
+  return dedupe((await fetchLatestRaw()).map(x => x.card));
 }
 
 export async function homeFeed(cursor) {
   const sections = [];
-  const latest = await fetchLatest();
-  if (latest.length) sections.push({ id: 'latest', title: '最新更新', cards: latest.slice(0, 30) });
+  // 更新时间表: /bangumi/latest 带每集播出时间(airdate), 按本地星期分组, 今天在前
+  const raw = await fetchLatestRaw();
+  const byDay = {};
+  for (const x of raw) {
+    if (!x.air || !x.card.id || x.card.id === '0' || !x.card.title) continue;
+    const d = new Date(x.air);
+    const key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    if (!byDay[key]) byDay[key] = { date: d, cards: [], seen: {} };
+    if (!byDay[key].seen[x.card.id]) { byDay[key].seen[x.card.id] = 1; byDay[key].cards.push(x.card); }
+  }
+  const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Object.values(byDay).sort((a, b) => b.date - a.date).slice(0, 7);
+  for (const g of days) {
+    const gd = new Date(g.date); gd.setHours(0, 0, 0, 0);
+    const diff = Math.round((today - gd) / 86400000);
+    const suffix = diff === 0 ? ' · 今天' : (diff === 1 ? ' · 昨天' : '');
+    sections.push({ id: 'day-' + g.date.getDay(), title: week[g.date.getDay()] + '更新' + suffix, cards: g.cards.slice(0, 30) });
+  }
+  if (!sections.length) {
+    const latest = dedupe(raw.map(x => x.card));
+    if (latest.length) sections.push({ id: 'latest', title: '最新更新', cards: latest.slice(0, 30) });
+  }
   try {
     const list = await fetchList('/bangumi/list?skip=0');
     if (list.length) sections.push({ id: 'all', title: '番剧索引', cards: list.slice(0, 30) });
@@ -135,6 +159,15 @@ export async function browseCatalog(q) {
   return { cards, page, has_more: cards.length >= 50 };
 }
 
+// 详情标签: marks + 地区 + 语言 (marks 元素可能是字符串或 {name})
+function tagLabels(d) {
+  const out = []; const seen = {};
+  const push = (v) => { const s = String(v || '').trim(); if (s && !seen[s]) { seen[s] = 1; out.push({ label: s }); } };
+  for (const r of (d.region || [])) push(r);
+  push(d.lang);
+  for (const m of (d.marks || [])) push(typeof m === 'string' ? m : (m && m.name));
+  return out.slice(0, 14);
+}
 export async function detail(id) {
   const d = await getJson('/bangumi/detail/' + id);
   const rating = (d.rating || []).find(r => r.site === 'bangumi') || (d.rating || [])[0] || {};
@@ -148,7 +181,7 @@ export async function detail(id) {
   return {
     card, description: card.description,
     total_episode_count: d.episodes_total || d.episode || 0,
-    tags: (d.marks || []).slice(0, 12).map(m => ({ label: m.name })),
+    tags: tagLabels(d),
   };
 }
 

@@ -1,6 +1,6 @@
 {
   "id": "anich",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 2,
   "name": "AniCh",
   "label": "AniCh",
@@ -64,9 +64,10 @@
       "kind": "grid"
     },
     {
-      "id": "genre:科幻",
-      "title": "科幻",
+      "id": "genre:家庭",
+      "title": "家庭",
       "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

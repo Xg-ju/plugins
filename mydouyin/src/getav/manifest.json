@@ -1,6 +1,6 @@
 {
   "id": "getav",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 2,
   "name": "GetAV",
   "label": "GetAV",
@@ -36,8 +36,18 @@
       "kind": "grid"
     },
     {
+      "id": "hot",
+      "title": "热门",
+      "kind": "grid"
+    },
+    {
       "id": "release",
       "title": "新片上市",
+      "kind": "grid"
+    },
+    {
+      "id": "subtitle",
+      "title": "中文字幕",
       "kind": "grid"
     },
     {
@@ -50,5 +60,6 @@
       "title": "4K",
       "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

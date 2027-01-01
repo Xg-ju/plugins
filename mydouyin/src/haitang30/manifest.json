@@ -1,6 +1,6 @@
 {
   "id": "haitang30",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apiVersion": 2,
   "name": "海棠文学",
   "label": "海棠文学",
@@ -83,5 +83,6 @@
       "title": "恐怖灵异",
       "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

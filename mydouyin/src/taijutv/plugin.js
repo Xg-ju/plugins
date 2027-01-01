@@ -57,6 +57,10 @@ export async function browseCatalog(q) {
     // /vodsearch/<词>----------<页>---.html （实测分页段位；第1页也可用 ?wd=）
     const segs = [encodeURIComponent(q.query), '', '', '', '', '', '', '', '', '', String(page), '', '', ''];
     path = '/vodsearch/' + segs.join('-') + '.html';
+  } else if (q && q.kind === 'thai-score') {
+    // 泰剧评分榜: /vodshow/21--score------<页>---.html （站点「按评分」链接实测段位）
+    const segs = ['21', '', 'score', '', '', '', '', '', String(page), '', '', ''];
+    path = '/vodshow/' + segs.join('-') + '.html';
   } else {
     const typeId = TYPE[q && q.kind] || 21;
     // /vodshow/<类型>--------<页>---.html （实测分页段位）

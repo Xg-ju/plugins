@@ -1,6 +1,6 @@
 {
   "id": "tibiu-novel",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apiVersion": 2,
   "name": "TIBIU小说在线",
   "label": "TIBIU小说在线",
@@ -29,11 +29,6 @@
       "kind": "shelves"
     },
     {
-      "id": "all",
-      "title": "全部小说",
-      "kind": "grid"
-    },
-    {
       "id": "bl",
       "title": "BL",
       "kind": "grid"
@@ -44,14 +39,35 @@
       "kind": "grid"
     },
     {
-      "id": "bg",
-      "title": "BG",
+      "id": "finished",
+      "title": "已完结",
       "kind": "grid"
     },
     {
-      "id": "general",
-      "title": "一般向",
+      "id": "tag-chuanyuechongsheng",
+      "title": "穿越重生",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-shuangnanzhu",
+      "title": "双男主",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-chunai",
+      "title": "纯爱",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-xiandai",
+      "title": "现代都市",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-shuangwen",
+      "title": "爽文",
       "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

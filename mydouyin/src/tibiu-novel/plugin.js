@@ -3,6 +3,9 @@
 //   /novel lists works as {"semanticWork":true,"id":..,"title":..,"contentKind":"novel",
 //     "audience":"bl|gl|bg|general","author":..,"tags":[..],"cover":..,"summary":..,"chapterCount":..}
 //   /artwork/search?key={kw} same work objects (comic+novel mixed, filter contentKind)
+//   /artwork/search/tag?key={tag} tag pool (novel-filtered; BG/一般向 pools are
+//     empty on /novel, so tag channels replace them); work metrics{views,favorites}
+//   /novel visible sections: 编辑精选/小说实时排行/新作上架/今日推荐 (anchor order)
 //   /artwork/{id} detail: "detail":{...,"title":..,"description":..} plus chapterPage.units
 //     (first 60 units only, chapterTotal gives the full count; further units are
 //      reachable by following next_unit_id from /reader/{unitId} pages)
@@ -109,9 +112,13 @@ function parseWorks(html) {
     var author = fieldStr(seg, "author");
     var status = fieldStr(seg, "seriesStatus");
     var chapterCount = fieldNum(seg, "chapterCount");
+    var views = fieldNum(seg, "views");
+    var favorites = fieldNum(seg, "favorites");
     var remarks = author;
     if (status) remarks += (remarks ? " · " : "") + status;
     if (chapterCount) remarks += (remarks ? " · " : "") + "共" + chapterCount + "章";
+    if (views) remarks += (remarks ? " · " : "") + views + "阅读";
+    if (favorites) remarks += " · " + favorites + "收藏";
     var card = {
       id: id,
       title: fieldStr(seg, "title"),
@@ -119,8 +126,11 @@ function parseWorks(html) {
       meta_items: author ? [author] : [],
       genres: tags,
       description: fieldStr(seg, "summary"),
-      _audience: fieldStr(seg, "audience")
+      _audience: fieldStr(seg, "audience"),
+      _status: status, _views: views, _favorites: favorites
     };
+    if (views) card.meta_items.push(views + "阅读");
+    if (favorites) card.meta_items.push(favorites + "收藏");
     var cover = fieldStr(seg, "cover");
     if (cover) card.poster_url = cover;
     if (card.title) cards.push(card);
@@ -133,13 +143,62 @@ function publicCard(c) {
   return out;
 }
 
+var TAG_CHANNELS = {
+  "tag-chuanyuechongsheng": "穿越重生",
+  "tag-shuangnanzhu": "双男主",
+  "tag-chunai": "纯爱",
+  "tag-xiandai": "现代都市",
+  "tag-shuangwen": "爽文"
+};
+async function tagWorks(tag) {
+  var html = await fetchText(base() + "/artwork/search/tag?key=" + encodeURIComponent(tag));
+  return parseWorks(html);
+}
+
+// Visible /novel sections in anchor order; the RSC script payload repeats
+// headings/ids, so strip scripts first. A carousel repeats 编辑精选 with the
+// full pool before the real 3-book section, hence start at the last
+// 编辑精选 that is followed by 小说实时排行.
+function parseHomeSections(html, works) {
+  var byId = {};
+  works.forEach(function (c) { byId[c.id] = c; });
+  var body = String(html).replace(/<script[\s\S]*?<\/script>/gi, " ");
+  var heads = ["编辑精选", "小说实时排行", "新作上架", "今日推荐"];
+  var events = [], re = /(编辑精选|小说实时排行|新作上架|今日推荐)|href="\/artwork\/(\d+)[^"]*"/g, m;
+  while ((m = re.exec(body)) !== null) events.push(m[1] ? { head: m[1] } : { id: m[2] });
+  var start = -1;
+  for (var i = 0; i < events.length; i++) {
+    if (events[i].head === "编辑精选") {
+      for (var j = i + 1; j < events.length; j++) {
+        if (events[j].head) { if (events[j].head === "小说实时排行") start = i; break; }
+      }
+    }
+  }
+  if (start < 0) return [];
+  var sections = [], cur = null, seenInSection = {};
+  for (var k = start; k < events.length; k++) {
+    var ev = events[k];
+    if (ev.head) {
+      if (heads.indexOf(ev.head) < 0) continue;
+      cur = { id: "home-" + sections.length, title: ev.head, cards: [] };
+      sections.push(cur);
+      seenInSection = {};
+    } else if (cur && byId[ev.id] && !seenInSection[ev.id]) {
+      seenInSection[ev.id] = 1;
+      cur.cards.push(publicCard(byId[ev.id]));
+    }
+  }
+  return sections.filter(function (sec) { return sec.cards.length; });
+}
+
 async function homeFeed(cursor) {
   var html = await fetchText(base() + "/novel");
-  var cards = parseWorks(html).map(publicCard);
-  return {
-    sections: cards.length ? [{ id: "recommend", title: "编辑推荐", cards: cards }] : [],
-    next_cursor: '', has_more: false
-  };
+  var works = parseWorks(html);
+  var sections = parseHomeSections(html, works);
+  if (!sections.length && works.length) {
+    sections = [{ id: "recommend", title: "编辑推荐", cards: works.map(publicCard) }];
+  }
+  return { sections: sections, next_cursor: '', has_more: false };
 }
 
 async function browseCatalog(q) {
@@ -150,6 +209,24 @@ async function browseCatalog(q) {
     return { cards: parseWorks(html).map(publicCard), page: page, has_more: false };
   }
   var kind = q.kind || "home";
+  if (TAG_CHANNELS[kind]) {
+    var tagged = await tagWorks(TAG_CHANNELS[kind]);
+    return { cards: tagged.map(publicCard), page: page, has_more: false };
+  }
+  if (kind === "finished") {
+    // No status endpoint; merge the big tag pools and filter 已完结.
+    var pools = await Promise.all(["穿越重生", "双男主", "纯爱"].map(function (t) {
+      return tagWorks(t).catch(function () { return []; });
+    }));
+    var seenFin = {}, finished = [];
+    pools.forEach(function (pool) {
+      pool.forEach(function (c) {
+        if (c._status === "已完结" && !seenFin[c.id]) { seenFin[c.id] = 1; finished.push(c); }
+      });
+    });
+    finished.sort(function (a, b) { return (b._views || 0) - (a._views || 0); });
+    return { cards: finished.map(publicCard), page: page, has_more: false };
+  }
   var all = parseWorks(await fetchText(base() + "/novel"));
   var filtered = kind === "home" || kind === "all"
     ? all
@@ -215,6 +292,22 @@ async function detail(id) {
     }
   }
   var tags = (card.genres || []).map(function (g) { return { label: g }; });
+  // Detail payload: "serialStatus" + "displayMetrics":{views,favorites}
+  // (first occurrence is this work; related works come later).
+  var status = (mine && mine._status) || fieldStr(t, "serialStatus");
+  var dmM = t.match(/"displayMetrics":\{"views":(\d+)[\s\S]{0,200}?"favorites":(\d+)/);
+  var views = (mine && mine._views) || (dmM ? parseInt(dmM[1], 10) : 0);
+  var favorites = (mine && mine._favorites) || (dmM ? parseInt(dmM[2], 10) : 0);
+  if (status) tags.unshift({ label: status });
+  if (views && card.meta_items.indexOf(views + "阅读") < 0) card.meta_items.push(views + "阅读");
+  if (favorites && card.meta_items.indexOf(favorites + "收藏") < 0) card.meta_items.push(favorites + "收藏");
+  var heat = [];
+  if (status) heat.push(status);
+  if (views) heat.push(views + "阅读");
+  if (favorites) heat.push(favorites + "收藏");
+  heat.forEach(function (h) {
+    if (card.remarks.indexOf(h) < 0) card.remarks += (card.remarks ? " · " : "") + h;
+  });
   return { card: card, description: card.description || desc, total_episode_count: du.total, tags: tags };
 }
 

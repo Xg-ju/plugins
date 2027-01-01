@@ -20,6 +20,21 @@
       "title": "最新更新"
     },
     {
+      "id": "uncensored",
+      "kind": "grid",
+      "title": "无码专区"
+    },
+    {
+      "id": "siangsiang",
+      "kind": "grid",
+      "title": "香香汉化"
+    },
+    {
+      "id": "free",
+      "kind": "grid",
+      "title": "免费"
+    },
+    {
       "id": "ongoing",
       "kind": "grid",
       "title": "连载中"
@@ -69,5 +84,6 @@
     "baseUrl": "https://boylove.cc",
     "imageReferer": "https://boylove.cc/"
   },
-  "version": "1.0.2"
+  "version": "1.0.3",
+  "iconPng": "icon.png"
 }

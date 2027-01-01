@@ -1,6 +1,6 @@
 {
   "id": "yuwanbook",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apiVersion": 2,
   "name": "欲晚书屋",
   "label": "欲晚书屋",
@@ -28,6 +28,16 @@
       "kind": "shelves"
     },
     {
+      "id": "top",
+      "title": "总榜",
+      "kind": "grid"
+    },
+    {
+      "id": "dayvisit",
+      "title": "今日热读",
+      "kind": "grid"
+    },
+    {
       "id": "1",
       "title": "BL耽美",
       "kind": "grid"
@@ -41,6 +51,27 @@
       "id": "3",
       "title": "GL百合",
       "kind": "grid"
+    },
+    {
+      "id": "tag-tianwen",
+      "title": "甜文",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-shuangwen",
+      "title": "爽文",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-chuanyue",
+      "title": "穿越",
+      "kind": "grid"
+    },
+    {
+      "id": "tag-chongsheng",
+      "title": "重生",
+      "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }

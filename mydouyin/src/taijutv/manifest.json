@@ -1,6 +1,6 @@
 {
   "id": "taijutv",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 2,
   "name": "TaiJuTV",
   "label": "泰剧TV",
@@ -54,6 +54,12 @@
       "id": "movie",
       "title": "电影",
       "kind": "grid"
+    },
+    {
+      "id": "thai-score",
+      "title": "泰剧评分榜",
+      "kind": "grid"
     }
-  ]
+  ],
+  "iconPng": "icon.png"
 }
