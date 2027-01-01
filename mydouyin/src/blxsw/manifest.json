@@ -1,0 +1,86 @@
+{
+  "id": "blxsw",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "耽美小说网",
+  "label": "耽美小说网",
+  "group": "read_listen",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://www.blxsw.cc",
+    "allowedHosts": [
+      "www.blxsw.cc",
+      "blxsw.cc"
+    ],
+    "imageReferer": "https://www.blxsw.cc/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "reader"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "xiandaidushi",
+      "title": "现代都市",
+      "kind": "grid"
+    },
+    {
+      "id": "gudaijiakong",
+      "title": "古代架空",
+      "kind": "grid"
+    },
+    {
+      "id": "chuanyuechongsheng",
+      "title": "穿越重生",
+      "kind": "grid"
+    },
+    {
+      "id": "xuanhuanlingyi",
+      "title": "玄幻灵异",
+      "kind": "grid"
+    },
+    {
+      "id": "tuilixuanyi",
+      "title": "推理悬疑",
+      "kind": "grid"
+    },
+    {
+      "id": "wangyoujingji",
+      "title": "网游竞技",
+      "kind": "grid"
+    },
+    {
+      "id": "BLtongren",
+      "title": "BL同人",
+      "kind": "grid"
+    },
+    {
+      "id": "GLbaihe",
+      "title": "GL百合",
+      "kind": "grid"
+    },
+    {
+      "id": "wucpxiang",
+      "title": "无CP向",
+      "kind": "grid"
+    },
+    {
+      "id": "bztuijian",
+      "title": "本站推荐",
+      "kind": "grid"
+    },
+    {
+      "id": "bzremen",
+      "title": "总排行榜",
+      "kind": "grid"
+    }
+  ]
+}

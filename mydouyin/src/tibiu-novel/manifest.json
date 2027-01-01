@@ -1,0 +1,57 @@
+{
+  "id": "tibiu-novel",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "TIBIU小说在线",
+  "label": "TIBIU小说在线",
+  "group": "read_listen",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://www.tibiu.net",
+    "allowedHosts": [
+      "www.tibiu.net",
+      "tibiu.net",
+      "s3-aws.tibiu.xyz"
+    ],
+    "imageReferer": "https://www.tibiu.net/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "reader"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "all",
+      "title": "全部小说",
+      "kind": "grid"
+    },
+    {
+      "id": "bl",
+      "title": "BL",
+      "kind": "grid"
+    },
+    {
+      "id": "gl",
+      "title": "GL",
+      "kind": "grid"
+    },
+    {
+      "id": "bg",
+      "title": "BG",
+      "kind": "grid"
+    },
+    {
+      "id": "general",
+      "title": "一般向",
+      "kind": "grid"
+    }
+  ]
+}

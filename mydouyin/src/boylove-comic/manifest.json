@@ -1,0 +1,73 @@
+{
+  "apiVersion": 2,
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "comic"
+  ],
+  "cardAspect": "3:4",
+  "channels": [
+    {
+      "id": "home",
+      "kind": "shelves",
+      "title": "推荐"
+    },
+    {
+      "id": "latest",
+      "kind": "grid",
+      "title": "最新更新"
+    },
+    {
+      "id": "ongoing",
+      "kind": "grid",
+      "title": "连载中"
+    },
+    {
+      "id": "finished",
+      "kind": "grid",
+      "title": "已完结"
+    },
+    {
+      "id": "han",
+      "kind": "grid",
+      "title": "韩漫"
+    },
+    {
+      "id": "ri",
+      "kind": "grid",
+      "title": "日漫"
+    },
+    {
+      "id": "guo",
+      "kind": "grid",
+      "title": "国漫"
+    },
+    {
+      "id": "tai",
+      "kind": "grid",
+      "title": "台漫"
+    },
+    {
+      "id": "rank",
+      "kind": "grid",
+      "title": "排行"
+    }
+  ],
+  "entry": "plugin.js",
+  "group": "read_listen",
+  "id": "boylove-comic",
+  "label": "香香腐宅",
+  "name": "香香腐宅",
+  "network": {
+    "allowedHosts": [
+      "boylove.cc",
+      "img.boylove.cc",
+      "fuloveboy6.com"
+    ],
+    "baseUrl": "https://boylove.cc",
+    "imageReferer": "https://boylove.cc/"
+  },
+  "version": "1.0.0"
+}

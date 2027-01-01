@@ -1,6 +1,6 @@
 # 全部插件汇总
 
-Venera / HGhubX / i短剧 的插件都放在这一个仓库里，按文件夹分开。
+Venera / HGhubX / i短剧 / MyDouyin 的插件都放在这一个仓库里，按文件夹分开。
 
 ## Venera（`venera/`）
 
@@ -46,3 +46,13 @@ https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/subscription
 ```
 https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/index.json
 ```
+
+## MyDouyin 插件（`mydouyin/`）
+
+共 13 个（视频 AniCh、港剧网、泰剧TV、GetAV、ThisAV；漫画香香腐宅、TIBIU漫画在线；小说香香腐宅小说、耽美小说网、福书网、TIBIU小说在线、海棠文学、欲晚书屋），按站点重新编写。MyDouyin「设置 → 插件市场 → 插件订阅」里添加这个链接：
+
+```
+https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/subscription.json
+```
+
+源码在 `mydouyin/src/<插件id>/`（manifest.json + plugin.js），订阅通过 manifest 直链安装。

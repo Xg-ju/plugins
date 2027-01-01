@@ -1,0 +1,46 @@
+{
+  "id": "yuwanbook",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "欲晚书屋",
+  "label": "欲晚书屋",
+  "group": "read_listen",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://www.yuwanbook.org",
+    "allowedHosts": [
+      "www.yuwanbook.org",
+      "yuwanbook.org"
+    ],
+    "imageReferer": "https://www.yuwanbook.org/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "reader"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "1",
+      "title": "BL耽美",
+      "kind": "grid"
+    },
+    {
+      "id": "2",
+      "title": "BG言情",
+      "kind": "grid"
+    },
+    {
+      "id": "3",
+      "title": "GL百合",
+      "kind": "grid"
+    }
+  ]
+}

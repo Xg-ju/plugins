@@ -1,0 +1,59 @@
+{
+  "id": "taijutv",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "TaiJuTV",
+  "label": "泰剧TV",
+  "group": "vod_drama",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://www.tjtvw.com",
+    "allowedHosts": [
+      "www.tjtvw.com",
+      "tjtvw.com",
+      "v.lzcdn27.com",
+      "lzcdn27.com",
+      "lzcdn31.com",
+      "lzv22.com",
+      "lfthirtytwo.com",
+      "ppqrrs.com",
+      "yzzy31-play.com",
+      "v.lfthirtytwo.com",
+      "cdn.yzzy31-play.com"
+    ],
+    "imageReferer": "https://www.tjtvw.com/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "thai",
+      "title": "泰剧",
+      "kind": "grid"
+    },
+    {
+      "id": "korean",
+      "title": "韩剧",
+      "kind": "grid"
+    },
+    {
+      "id": "japanese",
+      "title": "日剧",
+      "kind": "grid"
+    },
+    {
+      "id": "movie",
+      "title": "电影",
+      "kind": "grid"
+    }
+  ]
+}

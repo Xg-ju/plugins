@@ -1,0 +1,54 @@
+{
+  "id": "getav",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "GetAV",
+  "label": "GetAV",
+  "group": "vod_drama",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://getav.co",
+    "allowedHosts": [
+      "getav.net",
+      "getav.co",
+      "getav.me",
+      "getav.live",
+      "getav.ws",
+      "static.worldstatic.com"
+    ],
+    "imageReferer": "https://getav.co/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "latest",
+      "title": "最近更新",
+      "kind": "grid"
+    },
+    {
+      "id": "release",
+      "title": "新片上市",
+      "kind": "grid"
+    },
+    {
+      "id": "uncensored",
+      "title": "无码",
+      "kind": "grid"
+    },
+    {
+      "id": "4k",
+      "title": "4K",
+      "kind": "grid"
+    }
+  ]
+}

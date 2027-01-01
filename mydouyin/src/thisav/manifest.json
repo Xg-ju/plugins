@@ -1,0 +1,61 @@
+{
+  "id": "thisav",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "ThisAV",
+  "label": "ThisAV",
+  "group": "vod_drama",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://www.thisav33.net",
+    "allowedHosts": [
+      "www.thisav33.net",
+      "thisav33.net",
+      "imgcdn10.vcwinford.cc",
+      "c.surrit.com",
+      "vsd998.vcjuligi.com",
+      "vsd999.vcjuligi.com",
+      "vsd998.vckeepw.top",
+      "vsd999.vckeepw.top"
+    ],
+    "imageReferer": "https://www.thisav33.net/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "new",
+      "title": "最近更新",
+      "kind": "grid"
+    },
+    {
+      "id": "release",
+      "title": "新作上市",
+      "kind": "grid"
+    },
+    {
+      "id": "uncensored-leak",
+      "title": "无码流出",
+      "kind": "grid"
+    },
+    {
+      "id": "today-hot",
+      "title": "今日热门",
+      "kind": "grid"
+    },
+    {
+      "id": "weekly-hot",
+      "title": "本周热门",
+      "kind": "grid"
+    }
+  ]
+}

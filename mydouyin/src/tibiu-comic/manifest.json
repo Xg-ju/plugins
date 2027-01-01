@@ -1,0 +1,72 @@
+{
+  "apiVersion": 2,
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "comic"
+  ],
+  "cardAspect": "3:4",
+  "channels": [
+    {
+      "id": "home",
+      "kind": "shelves",
+      "title": "推荐"
+    },
+    {
+      "id": "latest",
+      "kind": "grid",
+      "title": "最近更新"
+    },
+    {
+      "id": "quality",
+      "kind": "grid",
+      "title": "精品"
+    },
+    {
+      "id": "tiaoman",
+      "kind": "grid",
+      "title": "条漫"
+    },
+    {
+      "id": "huiben",
+      "kind": "grid",
+      "title": "绘本"
+    },
+    {
+      "id": "japan",
+      "kind": "grid",
+      "title": "日本"
+    },
+    {
+      "id": "korea",
+      "kind": "grid",
+      "title": "韩国"
+    },
+    {
+      "id": "neidi",
+      "kind": "grid",
+      "title": "内地"
+    },
+    {
+      "id": "bl",
+      "kind": "grid",
+      "title": "BL"
+    }
+  ],
+  "entry": "plugin.js",
+  "group": "read_listen",
+  "id": "tibiu-comic",
+  "label": "TIBIU漫画在线",
+  "name": "TIBIU漫画在线",
+  "network": {
+    "allowedHosts": [
+      "comic.tibiu.net",
+      "s3-aws.tibiu.xyz"
+    ],
+    "baseUrl": "https://comic.tibiu.net",
+    "imageReferer": "https://comic.tibiu.net/"
+  },
+  "version": "1.0.0"
+}

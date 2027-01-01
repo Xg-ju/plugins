@@ -1,0 +1,87 @@
+{
+  "id": "haitang30",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "海棠文学",
+  "label": "海棠文学",
+  "group": "read_listen",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://www.haitang30.com",
+    "allowedHosts": [
+      "www.haitang30.com",
+      "haitang30.com",
+      "img.haitang30.com"
+    ],
+    "imageReferer": "https://www.haitang30.com/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "reader"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "1",
+      "title": "玄幻奇幻",
+      "kind": "grid"
+    },
+    {
+      "id": "2",
+      "title": "武侠仙侠",
+      "kind": "grid"
+    },
+    {
+      "id": "3",
+      "title": "都市言情",
+      "kind": "grid"
+    },
+    {
+      "id": "4",
+      "title": "科幻网游",
+      "kind": "grid"
+    },
+    {
+      "id": "5",
+      "title": "惊悚悬疑",
+      "kind": "grid"
+    },
+    {
+      "id": "6",
+      "title": "耽美同人",
+      "kind": "grid"
+    },
+    {
+      "id": "7",
+      "title": "穿越架空",
+      "kind": "grid"
+    },
+    {
+      "id": "8",
+      "title": "高辣浓情",
+      "kind": "grid"
+    },
+    {
+      "id": "9",
+      "title": "禁忌百合",
+      "kind": "grid"
+    },
+    {
+      "id": "10",
+      "title": "精品文学",
+      "kind": "grid"
+    },
+    {
+      "id": "11",
+      "title": "恐怖灵异",
+      "kind": "grid"
+    }
+  ]
+}

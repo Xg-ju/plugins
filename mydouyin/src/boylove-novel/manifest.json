@@ -1,0 +1,46 @@
+{
+  "id": "boylove-novel",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "香香腐宅小说",
+  "label": "香香腐宅小说",
+  "group": "read_listen",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://boylove.cc",
+    "allowedHosts": [
+      "boylove.cc",
+      "img.boylove.cc"
+    ],
+    "imageReferer": "https://boylove.cc/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search",
+    "reader"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "clicks",
+      "title": "点击排行",
+      "kind": "grid"
+    },
+    {
+      "id": "favorites",
+      "title": "收藏排行",
+      "kind": "grid"
+    },
+    {
+      "id": "searchrank",
+      "title": "搜索排行",
+      "kind": "grid"
+    }
+  ]
+}

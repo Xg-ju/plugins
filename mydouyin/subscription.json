@@ -1,0 +1,208 @@
+{
+  "updatedAt": "2027-01-01",
+  "plugins": [
+    {
+      "id": "anich",
+      "name": "AniCh",
+      "label": "AniCh",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "AniCh 番剧",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/anich/manifest.json"
+    },
+    {
+      "id": "gangjuwang",
+      "name": "GangJuWang",
+      "label": "港剧网",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "港剧网影视",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/gangjuwang/manifest.json"
+    },
+    {
+      "id": "taijutv",
+      "name": "TaiJuTV",
+      "label": "泰剧TV",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "泰剧TV影视",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/taijutv/manifest.json"
+    },
+    {
+      "id": "getav",
+      "name": "GetAV",
+      "label": "GetAV",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "GetAV",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/getav/manifest.json"
+    },
+    {
+      "id": "thisav",
+      "name": "ThisAV",
+      "label": "ThisAV",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "ThisAV",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/thisav/manifest.json"
+    },
+    {
+      "id": "boylove-comic",
+      "name": "香香腐宅",
+      "label": "香香腐宅",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "香香腐宅漫画",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "comic"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-comic/manifest.json"
+    },
+    {
+      "id": "tibiu-comic",
+      "name": "TIBIU漫画在线",
+      "label": "TIBIU漫画在线",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "TIBIU漫画在线",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "comic"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-comic/manifest.json"
+    },
+    {
+      "id": "boylove-novel",
+      "name": "香香腐宅小说",
+      "label": "香香腐宅小说",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "香香腐宅小说",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "reader"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-novel/manifest.json"
+    },
+    {
+      "id": "blxsw",
+      "name": "耽美小说网",
+      "label": "耽美小说网",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "耽美小说网",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "reader"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/blxsw/manifest.json"
+    },
+    {
+      "id": "fushuw",
+      "name": "福书网",
+      "label": "福书网",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "福书网",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "reader"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/fushuw/manifest.json"
+    },
+    {
+      "id": "tibiu-novel",
+      "name": "TIBIU小说在线",
+      "label": "TIBIU小说在线",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "TIBIU小说在线",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "reader"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/tibiu-novel/manifest.json"
+    },
+    {
+      "id": "haitang30",
+      "name": "海棠文学",
+      "label": "海棠文学",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "海棠文学",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "reader"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/haitang30/manifest.json"
+    },
+    {
+      "id": "yuwanbook",
+      "name": "欲晚书屋",
+      "label": "欲晚书屋",
+      "version": "1.0.0",
+      "author": "Xg-ju",
+      "description": "欲晚书屋",
+      "capabilities": [
+        "home",
+        "catalog",
+        "detail",
+        "search",
+        "reader"
+      ],
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/yuwanbook/manifest.json"
+    }
+  ]
+}

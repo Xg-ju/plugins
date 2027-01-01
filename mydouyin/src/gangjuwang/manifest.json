@@ -1,0 +1,89 @@
+{
+  "id": "gangjuwang",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "name": "GangJuWang",
+  "label": "港剧网",
+  "group": "vod_drama",
+  "entry": "plugin.js",
+  "network": {
+    "baseUrl": "https://www.gangjuwang.tv",
+    "allowedHosts": [
+      "www.gangjuwang.tv",
+      "gangjuwang.tv",
+      "pic3.yzzyimg.online",
+      "pic3.yzzyimages.com",
+      "tv.puui.qpic.cn",
+      "svip.yzzy33-play.vip",
+      "yzzy33-play.vip",
+      "yzzy37-play.vip",
+      "setup.ffzy-ting.com",
+      "ffzy-ting.com",
+      "ffzy-bofang.com",
+      "v12.ppqrrs.com",
+      "v10.ppqrrs.com",
+      "ppqrrs.com",
+      "bfikuncdn.com",
+      "high24-playback.com",
+      "high25-playback.com",
+      "lfthirtytwo.com",
+      "play-cdn7.com",
+      "play-cdn10.com",
+      "play-cdn13.com",
+      "play-cdn16.com",
+      "playback-speed.com",
+      "yzzy-play22.online",
+      "yzzy27-play.com",
+      "yzzy28-play.com",
+      "yzzy30-play.com",
+      "yzzy31-play.com",
+      "yzzy32-play.com",
+      "yzzyhd-play.com",
+      "yzzyvip-29.com",
+      "yzzyvip-35.com",
+      "svip.high21-playback.com",
+      "high21-playback.com",
+      "high22-playback.com",
+      "high23-playback.com"
+    ],
+    "imageReferer": "https://www.gangjuwang.tv/"
+  },
+  "capabilities": [
+    "home",
+    "catalog",
+    "detail",
+    "search"
+  ],
+  "channels": [
+    {
+      "id": "home",
+      "title": "推荐",
+      "kind": "shelves"
+    },
+    {
+      "id": "hk",
+      "title": "港剧",
+      "kind": "grid"
+    },
+    {
+      "id": "tv",
+      "title": "电视剧",
+      "kind": "grid"
+    },
+    {
+      "id": "movie",
+      "title": "电影",
+      "kind": "grid"
+    },
+    {
+      "id": "variety",
+      "title": "综艺",
+      "kind": "grid"
+    },
+    {
+      "id": "anime",
+      "title": "动漫",
+      "kind": "grid"
+    }
+  ]
+}
