@@ -49,7 +49,7 @@ https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/index.json
 
 ## MyDouyin 插件（`mydouyin/`）
 
-共 15 个（视频 AniCh、港剧网、泰剧TV、GetAV、ThisAV、蓝果短剧、黄果短剧；漫画香香腐宅、TIBIU漫画在线；小说香香腐宅小说、耽美小说网、福书网、TIBIU小说在线、海棠文学、欲晚书屋），按站点重新编写。MyDouyin「设置 → 插件市场 → 插件订阅」里添加这个链接：
+共 13 个（视频港剧网、泰剧TV、GetAV、ThisAV、蓝果短剧、黄果短剧；漫画香香腐宅、TIBIU漫画在线；小说香香腐宅小说、福书网、TIBIU小说在线、海棠文学、欲晚书屋），按站点重新编写。MyDouyin「设置 → 插件市场 → 插件订阅」里添加这个链接：
 
 ```
 https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/subscription.json

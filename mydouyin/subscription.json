@@ -2,22 +2,6 @@
   "updatedAt": "2027-01-01",
   "plugins": [
     {
-      "id": "anich",
-      "name": "AniCh",
-      "label": "AniCh",
-      "version": "1.0.2",
-      "author": "Xg-ju",
-      "description": "AniCh 番剧",
-      "capabilities": [
-        "home",
-        "catalog",
-        "detail",
-        "search"
-      ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/anich/manifest.json",
-      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/anich/icon.png"
-    },
-    {
       "id": "gangjuwang",
       "name": "GangJuWang",
       "label": "港剧网",
@@ -163,23 +147,6 @@
       ],
       "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-novel/manifest.json",
       "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/boylove-novel/icon.png"
-    },
-    {
-      "id": "blxsw",
-      "name": "耽美小说网",
-      "label": "耽美小说网",
-      "version": "1.0.3",
-      "author": "Xg-ju",
-      "description": "耽美小说网",
-      "capabilities": [
-        "home",
-        "catalog",
-        "detail",
-        "search",
-        "reader"
-      ],
-      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/blxsw/manifest.json",
-      "iconUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/src/blxsw/icon.png"
     },
     {
       "id": "fushuw",
