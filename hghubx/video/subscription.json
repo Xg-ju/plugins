@@ -1,0 +1,9 @@
+{
+  "name": "HGhubX 视频源",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/video/dongpiandi.json",
+      "kind": "video"
+    }
+  ]
+}

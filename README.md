@@ -17,6 +17,20 @@ https://raw.githubusercontent.com/Xg-ju/plugins/main/venera/xiangxiangfuzhai.js
 https://raw.githubusercontent.com/Xg-ju/plugins/main/venera/tibiu.js
 ```
 
+## HGhubX 视频源（`hghubx/video/`）
+
+懂片帝。视频源管理里粘订阅链接：
+
+```
+https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/video/subscription.json
+```
+
+也可以单个导入：
+
+```
+https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/video/dongpiandi.json
+```
+
 ## HGhubX 漫画源（`hghubx/manga/`）
 
 香香腐宅、TIBIU。漫画源管理里粘订阅链接：
