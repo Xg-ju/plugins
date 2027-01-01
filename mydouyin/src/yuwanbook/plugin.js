@@ -127,7 +127,7 @@ async function homeFeed(cursor) {
     var bl = await browseCatalog({ kind: "1", page: 1 });
     if (bl.cards.length) sections.push({ id: "bl", title: "BL耽美 · 最新", cards: bl.cards.slice(0, 30) });
   } catch (e) {}
-  return { sections: sections, next_cursor: null, has_more: false };
+  return { sections: sections, next_cursor: '', has_more: false };
 }
 
 async function browseCatalog(q) {
@@ -254,8 +254,8 @@ async function readChapter(bookId, itemId) {
     title: titleM ? decodeEntities(titleM[1]).trim() : "",
     paragraphs: locked ? [] : paragraphs,
     index: index, total: total,
-    prev_id: prevM ? prevM[1] : null,
-    next_id: nextM ? nextM[1] : null
+    prev_id: prevM ? prevM[1] : '',
+    next_id: nextM ? nextM[1] : ''
   };
   if (locked) {
     out.locked = true;
@@ -268,16 +268,4 @@ async function readChapter(bookId, itemId) {
 
 async function saveChapterProgress(bookId, itemId, paragraph, offset) { return null; }
 
-var __plugin = {
-  homeFeed: homeFeed, browseCatalog: browseCatalog, detail: detail,
-  episodes: episodes, readChapter: readChapter, saveChapterProgress: saveChapterProgress
-};
-if (typeof module !== "undefined" && module && module.exports) module.exports = __plugin;
-if (typeof globalThis !== "undefined") {
-  globalThis.homeFeed = homeFeed;
-  globalThis.browseCatalog = browseCatalog;
-  globalThis.detail = detail;
-  globalThis.episodes = episodes;
-  globalThis.readChapter = readChapter;
-  globalThis.saveChapterProgress = saveChapterProgress;
-}
+export { homeFeed, browseCatalog, detail, episodes, readChapter, saveChapterProgress };

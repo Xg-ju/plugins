@@ -123,7 +123,7 @@ async function homeFeed(cursor) {
     var fav = await rankCards("most_favorites");
     if (fav.length) sections.push({ id: "favorites", title: "收藏排行", cards: fav.slice(0, 30) });
   } catch (e) {}
-  return { sections: sections, next_cursor: null, has_more: false };
+  return { sections: sections, next_cursor: '', has_more: false };
 }
 
 async function browseCatalog(q) {
@@ -231,8 +231,8 @@ async function readChapter(bookId, itemId) {
         index = i;
         vip = String(list[i].isvip) === "1";
         if (!chapterTitle) chapterTitle = decodeEntities(list[i].title || "").trim();
-        prevId = i > 0 ? String(list[i - 1].id) : null;
-        nextId = i + 1 < list.length ? String(list[i + 1].id) : null;
+        prevId = i > 0 ? String(list[i - 1].id) : '';
+        nextId = i + 1 < list.length ? String(list[i + 1].id) : '';
         break;
       }
     }
@@ -252,16 +252,4 @@ async function readChapter(bookId, itemId) {
 
 async function saveChapterProgress(bookId, itemId, paragraph, offset) { return null; }
 
-var __plugin = {
-  homeFeed: homeFeed, browseCatalog: browseCatalog, detail: detail,
-  episodes: episodes, readChapter: readChapter, saveChapterProgress: saveChapterProgress
-};
-if (typeof module !== "undefined" && module && module.exports) module.exports = __plugin;
-if (typeof globalThis !== "undefined") {
-  globalThis.homeFeed = homeFeed;
-  globalThis.browseCatalog = browseCatalog;
-  globalThis.detail = detail;
-  globalThis.episodes = episodes;
-  globalThis.readChapter = readChapter;
-  globalThis.saveChapterProgress = saveChapterProgress;
-}
+export { homeFeed, browseCatalog, detail, episodes, readChapter, saveChapterProgress };

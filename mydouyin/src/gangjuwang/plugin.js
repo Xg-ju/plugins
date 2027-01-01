@@ -40,7 +40,7 @@ function parseCards(html) {
     cards.push({
       id: href, title, poster_url: abs(poster),
       remarks: note && note !== title ? note : '',
-      score: '', year: '', genres: [],
+      score: '', year: 0, genres: [],
       actors: sub ? sub.split(/[,，、]/).map(x => x.trim()).filter(Boolean).slice(0, 8) : [],
       description: '', playable: true,
     });
@@ -89,7 +89,7 @@ function parseDetail(html, id) {
   const h1 = stripTags((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '');
   const title = decodeEntities((html.match(/《([^》]+)》/) || [])[1] || '') || h1;
   const actorsRaw = (text.match(/主演[:：]\s*([\s\S]{0,300}?)\s*(?:年代|导演|地区|状态)[:：]/) || [])[1] || '';
-  const year = (text.match(/年代[:：][^0-9]*((?:19|20)\d{2})/) || [])[1] || '';
+  const year = parseInt((text.match(/年代[:：][^0-9]*((?:19|20)\d{2})/) || [])[1] || '0', 10);
   const typeName = field('类型');
   const status = (text.match(/状态[:：]\s*([^\s]{1,20})/) || [])[1] || '';
   return {
@@ -121,7 +121,7 @@ export async function detail(id) {
   const card = parseDetail(html, id);
   const lines = parsePlaylists(html);
   const total = lines.length ? Math.max.apply(null, lines.map(l => l.eps.length)) : 0;
-  return { card, description: card.description, total_episode_count: total, tags: card.genres };
+  return { card, description: card.description, total_episode_count: total, tags: card.genres.map(g => ({ label: g })) };
 }
 
 export async function episodes(id, offset, limit) {

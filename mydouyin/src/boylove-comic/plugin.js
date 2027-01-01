@@ -109,7 +109,7 @@ async function homeFeed(cursor) {
     var han = await cateList("韩漫", 2, 1);
     if (han.cards.length) sections.push({ id: "han", title: "韩漫", cards: han.cards.slice(0, 18) });
   } catch (e) {}
-  return { sections: sections, next_cursor: null, has_more: false };
+  return { sections: sections, next_cursor: '', has_more: false };
 }
 
 async function browseCatalog(q) {
@@ -237,8 +237,8 @@ async function comicChapter(bookId, chapterId) {
       if (String(list[i].id) === cid) {
         index = i;
         if (!chapterTitle) chapterTitle = decodeEntities(list[i].title || "");
-        prevId = i > 0 ? String(list[i - 1].id) : null;
-        nextId = i + 1 < list.length ? String(list[i + 1].id) : null;
+        prevId = i > 0 ? String(list[i - 1].id) : '';
+        nextId = i + 1 < list.length ? String(list[i + 1].id) : '';
         break;
       }
     }
@@ -258,20 +258,4 @@ async function comicChapter(bookId, chapterId) {
 
 async function saveComicProgress(progress) { return null; }
 
-var __plugin = {
-  homeFeed: homeFeed,
-  browseCatalog: browseCatalog,
-  detail: detail,
-  episodes: episodes,
-  comicChapter: comicChapter,
-  saveComicProgress: saveComicProgress
-};
-if (typeof module !== "undefined" && module && module.exports) module.exports = __plugin;
-if (typeof globalThis !== "undefined") {
-  globalThis.homeFeed = homeFeed;
-  globalThis.browseCatalog = browseCatalog;
-  globalThis.detail = detail;
-  globalThis.episodes = episodes;
-  globalThis.comicChapter = comicChapter;
-  globalThis.saveComicProgress = saveComicProgress;
-}
+export { homeFeed, browseCatalog, detail, episodes, comicChapter, saveComicProgress };

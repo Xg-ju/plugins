@@ -103,7 +103,7 @@ async function homeFeed(cursor) {
     sections.push({ id: "latest", title: "最近更新", cards: d.latest.map(toCard) });
   if (Array.isArray(d.ascension) && d.ascension.length)
     sections.push({ id: "ascension", title: "飙升榜", cards: d.ascension.map(toCard) });
-  return { sections: sections, next_cursor: null, has_more: false };
+  return { sections: sections, next_cursor: '', has_more: false };
 }
 
 async function browseCatalog(q) {
@@ -211,16 +211,16 @@ async function comicChapter(bookId, chapterId) {
     }).filter(function (p) { return !!p.url; });
   }
   var index = 0, total = 0;
-  var prevId = cfg && cfg.prevId ? String(cfg.prevId) : null;
-  var nextId = cfg && cfg.nextId ? String(cfg.nextId) : null;
+  var prevId = cfg && cfg.prevId ? String(cfg.prevId) : '';
+  var nextId = cfg && cfg.nextId ? String(cfg.nextId) : '';
   try {
     var list = await chapterList(bid);
     total = list.length;
     for (var i = 0; i < list.length; i++) {
       if (String(list[i].id) === cid) {
         index = i;
-        if (!prevId) prevId = i > 0 ? String(list[i - 1].id) : null;
-        if (!nextId) nextId = i + 1 < list.length ? String(list[i + 1].id) : null;
+        if (!prevId) prevId = i > 0 ? String(list[i - 1].id) : '';
+        if (!nextId) nextId = i + 1 < list.length ? String(list[i + 1].id) : '';
         break;
       }
     }
@@ -240,20 +240,4 @@ async function comicChapter(bookId, chapterId) {
 
 async function saveComicProgress(progress) { return null; }
 
-var __plugin = {
-  homeFeed: homeFeed,
-  browseCatalog: browseCatalog,
-  detail: detail,
-  episodes: episodes,
-  comicChapter: comicChapter,
-  saveComicProgress: saveComicProgress
-};
-if (typeof module !== "undefined" && module && module.exports) module.exports = __plugin;
-if (typeof globalThis !== "undefined") {
-  globalThis.homeFeed = homeFeed;
-  globalThis.browseCatalog = browseCatalog;
-  globalThis.detail = detail;
-  globalThis.episodes = episodes;
-  globalThis.comicChapter = comicChapter;
-  globalThis.saveComicProgress = saveComicProgress;
-}
+export { homeFeed, browseCatalog, detail, episodes, comicChapter, saveComicProgress };

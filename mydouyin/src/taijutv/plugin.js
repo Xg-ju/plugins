@@ -28,7 +28,7 @@ function parseCards(html) {
     const poster = (m[3].match(/data-original="([^"]+)"/) || [])[1] || '';
     const state = stripTags((m[3].match(/<span class="state">([\s\S]*?)<\/span>/) || [])[1] || '');
     const tags = stripTags(m[4]);
-    const year = (tags.match(/((?:19|20)\d{2})/) || [])[1] || '';
+    const year = parseInt((tags.match(/((?:19|20)\d{2})/) || [])[1] || '0', 10);
     const genres = tags.replace(/^[^/]*\//, '').split(/[,，、]/).map(x => x.trim()).filter(Boolean);
     cards.push({
       id: m[1], title: decodeEntities(m[2]).trim(), poster_url: abs(poster),
@@ -78,7 +78,7 @@ function parseDetail(html, id) {
   };
   const typeRaw = field('类型', '导演[:：]');
   const actorsRaw = field('主演', '年份[:：]');
-  const year = (text.match(/年份[:：]\s*((?:19|20)\d{2})/) || [])[1] || '';
+  const year = parseInt((text.match(/年份[:：]\s*((?:19|20)\d{2})/) || [])[1] || '0', 10);
   const score = (text.match(/豆瓣[:：]\s*([0-9.]+)/) || [])[1] || '';
   const status = field('资源', '更新[:：]');
   let desc = '';
@@ -121,7 +121,7 @@ export async function detail(id) {
   const card = parseDetail(html, id);
   const lines = parsePlaylists(html);
   const total = lines.length ? Math.max.apply(null, lines.map(l => l.eps.length)) : 0;
-  return { card, description: card.description, total_episode_count: total, tags: card.genres };
+  return { card, description: card.description, total_episode_count: total, tags: card.genres.map(g => ({ label: g })) };
 }
 
 export async function episodes(id, offset, limit) {

@@ -40,7 +40,7 @@ function parseCards(html) {
     seen[slug] = 1;
     cards.push({
       id: slug, title, poster_url: poster, remarks: duration,
-      score: '', year: '', genres: [], actors: [], description: '', playable: true,
+      score: '', year: 0, genres: [], actors: [], description: '', playable: true,
     });
   }
   return cards;
@@ -84,7 +84,7 @@ function parseDetail(html, slug) {
   while ((m = gre.exec(html)) !== null) { const n = stripTags(m[1]); if (n && n !== '类型' && !genres.includes(n)) genres.push(n); }
   return {
     id: slug, title, poster_url: poster, remarks: director ? '导演 ' + director : '',
-    score: '', year: date, genres: genres.slice(0, 10),
+    score: '', year: parseInt(date || '0', 10), genres: genres.slice(0, 10),
     actors: actresses.slice(0, 12), description: tagsRaw.trim(), playable: true,
   };
 }
@@ -92,7 +92,7 @@ function parseDetail(html, slug) {
 export async function detail(id) {
   const html = await getText('/cn/' + id);
   const card = parseDetail(html, id);
-  return { card, description: card.description, total_episode_count: 1, tags: card.genres };
+  return { card, description: card.description, total_episode_count: 1, tags: card.genres.map(g => ({ label: g })) };
 }
 
 export async function episodes(id, offset, limit) {

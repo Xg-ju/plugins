@@ -72,7 +72,7 @@ function listCard(itemBytes) {
   const status = str((d[5] || [])[0]);
   const date = num((d[6] || [])[0]);
   const tagline = str((d[8] || [])[0]);
-  const year = date ? String(new Date(date).getFullYear()) : (tagline.match(/^((?:19|20)\d{2})\//) || [])[1] || '';
+  const year = date ? new Date(date).getFullYear() : parseInt((tagline.match(/^((?:19|20)\d{2})\//) || [])[1] || '0', 10);
   const genres = tagline.includes('/') ? tagline.split('/').slice(1).filter(Boolean).slice(0, 6) : [];
   return {
     id: String(id), title: str((d[2] || [])[0]), poster_url: str((d[7] || [])[0]),
@@ -89,7 +89,7 @@ function latestCard(itemBytes) {
     id: String(num((d[2] || [])[0])), title: str((d[7] || [])[0]),
     poster_url: str((d[6] || [])[0]),
     remarks: str((d[8] || [])[0]) || (ep ? '第' + ep + '集' : ''),
-    score: '', year: '', genres: [], actors: [], description: '', playable: true,
+    score: '', year: 0, genres: [], actors: [], description: '', playable: true,
   };
 }
 function dedupe(cards) {
@@ -142,13 +142,13 @@ export async function detail(id) {
     id: String(d.id || id), title: d.title || '', poster_url: d.image || '',
     remarks: d.status === 'finale' ? ('全' + (d.episodes_total || d.episode || '') + '集') : (d.episode ? '更新至第' + d.episode + '集' : ''),
     score: rating.score ? String(rating.score) : '',
-    year: d.airdate ? String(new Date(d.airdate).getFullYear()) : '',
+    year: d.airdate ? new Date(d.airdate).getFullYear() : 0,
     genres: d.genres || [], actors: [], description: d.overview || '', playable: true,
   };
   return {
     card, description: card.description,
     total_episode_count: d.episodes_total || d.episode || 0,
-    tags: (d.marks || []).slice(0, 12).map(m => m.name),
+    tags: (d.marks || []).slice(0, 12).map(m => ({ label: m.name })),
   };
 }
 

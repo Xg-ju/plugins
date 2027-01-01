@@ -94,7 +94,7 @@ async function homeFeed(cursor) {
   var cards = parseCards(html);
   return {
     sections: cards.length ? [{ id: "latest", title: "最新推荐", cards: cards.slice(0, 40) }] : [],
-    next_cursor: null, has_more: false
+    next_cursor: '', has_more: false
   };
 }
 
@@ -210,23 +210,11 @@ async function readChapter(bookId, itemId) {
     title: (titleM ? decodeEntities(titleM[1]).trim() : "") + " · 第" + (idx + 1) + "部分",
     paragraphs: paras,
     index: idx, total: total,
-    prev_id: idx > 0 ? String(idx - 1) : null,
-    next_id: idx + 1 < total ? String(idx + 1) : null
+    prev_id: idx > 0 ? String(idx - 1) : '',
+    next_id: idx + 1 < total ? String(idx + 1) : ''
   };
 }
 
 async function saveChapterProgress(bookId, itemId, paragraph, offset) { return null; }
 
-var __plugin = {
-  homeFeed: homeFeed, browseCatalog: browseCatalog, detail: detail,
-  episodes: episodes, readChapter: readChapter, saveChapterProgress: saveChapterProgress
-};
-if (typeof module !== "undefined" && module && module.exports) module.exports = __plugin;
-if (typeof globalThis !== "undefined") {
-  globalThis.homeFeed = homeFeed;
-  globalThis.browseCatalog = browseCatalog;
-  globalThis.detail = detail;
-  globalThis.episodes = episodes;
-  globalThis.readChapter = readChapter;
-  globalThis.saveChapterProgress = saveChapterProgress;
-}
+export { homeFeed, browseCatalog, detail, episodes, readChapter, saveChapterProgress };

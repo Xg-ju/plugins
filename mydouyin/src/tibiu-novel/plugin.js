@@ -99,7 +99,7 @@ async function homeFeed(cursor) {
   var cards = parseWorks(html).map(publicCard);
   return {
     sections: cards.length ? [{ id: "recommend", title: "编辑推荐", cards: cards }] : [],
-    next_cursor: null, has_more: false
+    next_cursor: '', has_more: false
   };
 }
 
@@ -279,8 +279,8 @@ async function readChapter(bookId, itemId) {
     paragraphs: locked ? [] : paras,
     index: numM ? parseInt(numM[1], 10) - 1 : 0,
     total: 0,
-    prev_id: prevM && prevM[1] !== "0" ? prevM[1] : null,
-    next_id: nextM && nextM[1] !== "0" ? nextM[1] : null
+    prev_id: prevM && prevM[1] !== "0" ? prevM[1] : '',
+    next_id: nextM && nextM[1] !== "0" ? nextM[1] : ''
   };
   if (locked) {
     out.locked = true;
@@ -293,16 +293,4 @@ async function readChapter(bookId, itemId) {
 
 async function saveChapterProgress(bookId, itemId, paragraph, offset) { return null; }
 
-var __plugin = {
-  homeFeed: homeFeed, browseCatalog: browseCatalog, detail: detail,
-  episodes: episodes, readChapter: readChapter, saveChapterProgress: saveChapterProgress
-};
-if (typeof module !== "undefined" && module && module.exports) module.exports = __plugin;
-if (typeof globalThis !== "undefined") {
-  globalThis.homeFeed = homeFeed;
-  globalThis.browseCatalog = browseCatalog;
-  globalThis.detail = detail;
-  globalThis.episodes = episodes;
-  globalThis.readChapter = readChapter;
-  globalThis.saveChapterProgress = saveChapterProgress;
-}
+export { homeFeed, browseCatalog, detail, episodes, readChapter, saveChapterProgress };

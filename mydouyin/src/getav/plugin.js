@@ -15,7 +15,14 @@ async function getText(path) {
   let lastErr = null;
   for (const b of bases()) {
     try {
-      const r = await fetch(b + path, { headers: { 'Referer': b + '/', 'Accept-Language': 'zh-CN,zh;q=0.9' } });
+      const r = await fetch(b + path, { headers: {
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Accept-Language': 'zh-CN,zh-Hans;q=0.9',
+        'Referer': b + '/',
+        'Upgrade-Insecure-Requests': '1',
+        'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'same-origin',
+      } });
       const text = await r.text();
       if (!r.ok || text.includes('Just a moment') || text.includes('Attention Required')) {
         lastErr = new Error('HTTP ' + r.status + '（可能被 Cloudflare 拦截）');
@@ -59,7 +66,7 @@ function parseCards(html) {
     cards.push({
       id: slug, title: decodeEntities(title), poster_url: poster,
       remarks: badges.concat(duration ? [duration] : []).join(' '),
-      score: '', year: '', genres: [], actors: [], description: '', playable: true,
+      score: '', year: 0, genres: [], actors: [], description: '', playable: true,
     });
   }
   if (cards.length) return cards;
@@ -70,7 +77,7 @@ function parseCards(html) {
     seen[slug] = 1;
     cards.push({
       id: slug, title: decodeEntities(m[2]), poster_url: '', remarks: '',
-      score: '', year: '', genres: [], actors: [], description: '', playable: true,
+      score: '', year: 0, genres: [], actors: [], description: '', playable: true,
     });
   }
   return cards;
@@ -131,7 +138,7 @@ function parseDetail(html, slug) {
   const title = decodeEntities((html.match(/property="og:title" content="([^"]*)"/) || [])[1] || '')
     .replace(/\s*\|\s*GetAV\s*$/i, '') || slug.toUpperCase();
   const poster = (text.match(/https?:\/\/static\.worldstatic\.com\/images\/cover\/[^"'\\ ]+\.jpg/) || [])[0] || '';
-  const year = (text.match(/"date":"(\d{4})-\d{2}-\d{2}/) || [])[1] || '';
+  const year = parseInt((text.match(/"date":"(\d{4})-\d{2}-\d{2}/) || [])[1] || '0', 10);
   const studio = (text.match(/"producer":\{"id":"[^"]+","name":"([^"]+)"/) || [])[1] || '';
   const actors = [];
   const starsBlock = (text.match(/"stars":\[([\s\S]{0,3000}?)\],"genres"/) || [])[1] || '';
@@ -152,7 +159,7 @@ function parseDetail(html, slug) {
 export async function detail(id) {
   const html = await getText('/zh/videos/' + id);
   const card = parseDetail(html, String(id));
-  return { card, description: card.description, total_episode_count: 1, tags: card.genres };
+  return { card, description: card.description, total_episode_count: 1, tags: card.genres.map(g => ({ label: g })) };
 }
 
 export async function episodes(id, offset, limit) {
