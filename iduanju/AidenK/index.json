@@ -2,14 +2,6 @@
   "updated": "2026-12-24",
   "plugins": [
     {
-      "id": "com.iduanju.anich",
-      "name": "AniCh",
-      "version": "0.1.2",
-      "file": "anich-video-0.1.2.idjplugin",
-      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/anich-video-0.1.2.idjplugin",
-      "notes": "账号字段声明 group=account，宿主直接把它渲染到「账号与云同步」区并支持账号密码登录；补 accountProfile/accountLogout"
-    },
-    {
       "id": "com.idj.gangjuwang",
       "name": "港剧网",
       "version": "1.0.2",
@@ -50,14 +42,6 @@
       "file": "tibiu-novel-1.0.0.idjplugin",
       "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/tibiu-novel-1.0.0.idjplugin",
       "notes": "站点 comic.tibiu.net/book 小说分区：推荐 2 + 榜单 4 + 分类 5，共 11 个分类；搜索/详情/目录/正文全通"
-    },
-    {
-      "id": "com.idj.blxsw",
-      "name": "耽美小说网",
-      "version": "1.0.0",
-      "file": "blxsw-novel-1.0.0.idjplugin",
-      "url": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/blxsw-novel-1.0.0.idjplugin",
-      "notes": "新站点接入：m.blxsw.cc 耽美/BL 完本文库，9 频道 + 3 个榜单/推荐列表，搜索走 EmpireCMS 表单（POST + searchid 翻页）；正文按字符分页，章节=页"
     },
     {
       "id": "com.idj.fushuw",

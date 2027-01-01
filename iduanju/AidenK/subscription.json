@@ -2,14 +2,6 @@
   "name": "2004 插件源",
   "plugins": [
     {
-      "id": "com.iduanju.anich",
-      "name": "AniCh",
-      "type": "video",
-      "version": "0.1.2",
-      "description": "AniCh 番剧源（镜像+主站双线路）：首页/分类/详情无需登录，播放、搜索、弹幕要 AniCh 账号；账号密码在「账号与云同步」里登录",
-      "manifest": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/anich-video-0.1.2.idjplugin"
-    },
-    {
       "id": "com.dongpian.video",
       "name": "懂片帝",
       "type": "video",
@@ -40,14 +32,6 @@
       "version": "1.0.2",
       "description": "腐漫画（fumanhua.net）：耽美 BL 条漫站，今日更新/今日热门/近期更新/阅读排行 4 个分组，搜索、话目录与整话下拉读图",
       "manifest": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/fumanhua-comic-1.0.2.idjplugin"
-    },
-    {
-      "id": "com.idj.blxsw",
-      "name": "耽美小说网",
-      "type": "novel",
-      "version": "1.0.0",
-      "description": "耽美小说网（m.blxsw.cc）：BL/GL 耽美完本文库，9 个频道 + 本站推荐/最新更新/热门·周·月排行，支持搜索；书页是整本按字符分页的全本阅读，章节按「页」呈现，页内「第 N 章」小标题分段",
-      "manifest": "https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/blxsw-novel-1.0.0.idjplugin"
     },
     {
       "id": "com.idj.fushuw",

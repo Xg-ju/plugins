@@ -35,7 +35,7 @@ https://raw.githubusercontent.com/Xg-ju/plugins/main/hghubx/novel/subscription.j
 
 ## i短剧插件（`iduanju/`）
 
-共 16 个插件（视频 / 漫画 / 小说）。聚合订阅链接：
+共 14 个插件（视频 / 漫画 / 小说）。聚合订阅链接：
 
 ```
 https://raw.githubusercontent.com/Xg-ju/plugins/main/iduanju/AidenK/subscription.json
