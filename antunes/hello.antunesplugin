@@ -1,0 +1,15 @@
+{
+  "antunes": 1,
+  "id": "com.xgju.antunes.hello",
+  "name": "示例插件",
+  "version": "1.0.0",
+  "author": "AidenK",
+  "description": "插件仓库占位示例：设置页显示一张卡片，点按钮弹提示。无网络、无账号功能。",
+  "main": "index.js",
+  "permissions": [
+    "ui.slot"
+  ],
+  "hosts": [],
+  "updateURL": "https://raw.githubusercontent.com/Xg-ju/plugins/main/antunes/hello.antunesplugin",
+  "code": "// Antunes 示例插件：验证导入链路用，无网络、无账号功能。\nmodule.exports = {\n  activate: function (antunes) {\n    antunes.ui.registerAction('hello', function () {\n      antunes.ui.toast('你好，插件仓库导入成功');\n      return '你好，插件仓库导入成功';\n    });\n    antunes.ui.registerSlot({\n      id: 'com.xgju.antunes.hello.card',\n      slot: 'settings.actions',\n      title: '示例插件',\n      subtitle: '插件仓库占位',\n      body: '这个卡片来自 antunes/ 仓库的示例插件，点按钮试试。',\n      buttons: [{ id: 'hello-btn', title: '打个招呼', style: 'primary', actionId: 'hello' }]\n    });\n    antunes.log.info('hello plugin activated');\n  }\n};\n"
+}

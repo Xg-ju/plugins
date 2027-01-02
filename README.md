@@ -1,6 +1,6 @@
 # 全部插件汇总
 
-Venera / HGhubX / i短剧 / MyDouyin 的插件都放在这一个仓库里，按文件夹分开。
+Venera / HGhubX / i短剧 / MyDouyin / Antunes 的插件都放在这一个仓库里，按文件夹分开。
 
 ## Venera（`venera/`）
 
@@ -56,3 +56,13 @@ https://raw.githubusercontent.com/Xg-ju/plugins/main/mydouyin/subscription.json
 ```
 
 源码在 `mydouyin/src/<插件id>/`（manifest.json + plugin.js），订阅通过 manifest 直链安装。
+
+## Antunes 插件（`antunes/`）
+
+Antunes 没有仓库订阅导入，插件逐个用下载链接导入（设置 → 插件 → 从链接导入插件）。现有示例插件：
+
+```
+https://raw.githubusercontent.com/Xg-ju/plugins/main/antunes/hello.antunesplugin
+```
+
+说明和插件清单见 `antunes/README.md`、`antunes/index.json`。

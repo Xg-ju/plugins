@@ -1,0 +1,13 @@
+{
+  "name": "Antunes 插件仓库",
+  "description": "Antunes 没有仓库订阅格式，插件逐个用下载链接导入；本索引只是清单，Antunes 本身不读取它。",
+  "plugins": [
+    {
+      "id": "com.xgju.antunes.hello",
+      "name": "示例插件",
+      "version": "1.0.0",
+      "description": "占位示例，验证导入链路。",
+      "downloadUrl": "https://raw.githubusercontent.com/Xg-ju/plugins/main/antunes/hello.antunesplugin"
+    }
+  ]
+}
